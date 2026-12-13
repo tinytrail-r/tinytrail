@@ -9,7 +9,7 @@ local_clean_options <- function(envir = parent.frame()) {
 }
 
 recorded_outputs <- function(script) {
-  reg <- yaml::read_yaml("_tinytrail.yaml")
+  reg <- read_trail()
   unlist(reg$scripts[[script]]$outputs)
 }
 
@@ -97,7 +97,7 @@ test_that("a Quarto-style render records report.qmd, not report.rmarkdown", {
 
   suppressMessages(knitr::knit("report.rmarkdown", output = "report.md", quiet = TRUE))
 
-  reg <- yaml::read_yaml("_tinytrail.yaml")
+  reg <- read_trail()
   expect_true("report.qmd" %in% names(reg$scripts))
   expect_false("report.rmarkdown" %in% names(reg$scripts))
 })
@@ -114,7 +114,7 @@ test_that("rendering a plain .R script records script.R, not script.spin.Rmd", {
 
   suppressMessages(rmarkdown::render("spun.R", output_format = "md_document", quiet = TRUE))
 
-  reg <- yaml::read_yaml("_tinytrail.yaml")
+  reg <- read_trail()
   expect_true("spun.R" %in% names(reg$scripts))
   expect_false("spun.spin.Rmd" %in% names(reg$scripts))
 })

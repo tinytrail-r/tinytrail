@@ -13,8 +13,6 @@ Description: Once initialized, the package leaves a 'tiny trail' of human- and A
 License: MIT + file LICENSE
 Depends:
     R (>= 4.1.0)
-Imports:
-    yaml
 Encoding: UTF-8
 Language: en-US
 Roxygen: list(markdown = TRUE)
@@ -37,6 +35,7 @@ Suggests:
     testthat (>= 3.0.0),
     tinytable,
     withr,
-    writexl
+    writexl,
+    yaml
 VignetteBuilder: knitr
 Config/testthat/edition: 3
