@@ -7,11 +7,11 @@ test_that("tinytrail_the_end() records script_runtime", {
   writeLines("Package: testproject", "DESCRIPTION")
 
   tinytrail("test", name = "timed.R", auto = FALSE)
-  expect_null(yaml::read_yaml("_tinytrail.yaml")$scripts[["timed.R"]]$script_runtime)
+  expect_null(read_trail()$scripts[["timed.R"]]$script_runtime)
 
   expect_message(res <- tinytrail_the_end(), "timed.R: [0-9.]+ min runtime")
   expect_type(res, "double")
-  reg <- yaml::read_yaml("_tinytrail.yaml")
+  reg <- read_trail()
   expect_match(reg$scripts[["timed.R"]]$script_runtime, "^[0-9.]+ min$")
 })
 
@@ -24,7 +24,7 @@ test_that("a new run without tinytrail_the_end() drops the old runtime", {
   tinytrail("test", name = "timed.R", auto = FALSE)
   suppressMessages(tinytrail_the_end())
   tinytrail("test", name = "timed.R", auto = FALSE)
-  expect_null(yaml::read_yaml("_tinytrail.yaml")$scripts[["timed.R"]]$script_runtime)
+  expect_null(read_trail()$scripts[["timed.R"]]$script_runtime)
 })
 
 test_that("tinytrail_the_end() works when the script is sourced", {
@@ -39,7 +39,7 @@ test_that("tinytrail_the_end() works when the script is sourced", {
   ), "script.R")
 
   expect_message(source("script.R"), "script.R: .* min runtime")
-  expect_match(yaml::read_yaml("_tinytrail.yaml")$scripts[["script.R"]]$script_runtime,
+  expect_match(read_trail()$scripts[["script.R"]]$script_runtime,
                "^[0-9.]+ min$")
 })
 
@@ -51,7 +51,7 @@ test_that("tinytrail_the_end() without tinytrail() writes a warning, not an erro
   writeLines("Package: testproject", "DESCRIPTION")
 
   expect_null(suppressMessages(tinytrail_the_end()))
-  reg <- yaml::read_yaml("_tinytrail.yaml")
+  reg <- read_trail()
   expect_true(any(vapply(reg$scripts, \(s) grepl("tinytrail()", s$warning %||% "", fixed = TRUE),
                          logical(1))))
 })
@@ -83,7 +83,7 @@ test_that("tinytrail_the_end() in main.R records main.R after sourcing other scr
   ), "main.R")
 
   suppressMessages(source("main.R"))
-  reg <- yaml::read_yaml("_tinytrail.yaml")
+  reg <- read_trail()
   expect_match(reg$scripts[["main.R"]]$script_runtime, "^[0-9.]+ min$")
   expect_match(reg$scripts[["child.R"]]$script_runtime, "^[0-9.]+ min$")
 })

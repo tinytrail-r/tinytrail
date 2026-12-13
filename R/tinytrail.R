@@ -184,7 +184,7 @@ tinytrail_write <- function(file) {
     root     <- .find_root()
     rel_file <- if (startsWith(file, root)) substring(file, nchar(root) + 2L) else file
 
-    registry     <- yaml::read_yaml(registry_path)
+    registry     <- .read_registry(registry_path)
     existing_raw <- registry$scripts[[script_name]]$outputs %||% list()
     existing <- if (identical(existing_raw, "none") || length(existing_raw) == 0) {
       character(0)
@@ -254,7 +254,7 @@ tinytrail_dict <- function(df, df_name = NULL, sample_values = TRUE, sample_stri
   registry_path <- .registry_path()
   if (!file.exists(registry_path)) return(invisible(df))
 
-  registry <- yaml::read_yaml(registry_path)
+  registry <- .read_registry(registry_path)
   if (is.null(registry$data_dictionary))
     registry$data_dictionary <- list()
   if (is.null(registry$data_dictionary[[script_name]]))
@@ -338,7 +338,7 @@ tinytrail_the_end <- function() {
 
   registry_path <- .registry_path()
   if (file.exists(registry_path)) {
-    registry <- yaml::read_yaml(registry_path)
+    registry <- .read_registry(registry_path)
     if (!is.null(registry$scripts[[script_name]])) {
       registry$scripts[[script_name]]$script_runtime <- sprintf("%.1f min", elapsed_min)
       registry$scripts <- lapply(registry$scripts, .order_registry_entry)

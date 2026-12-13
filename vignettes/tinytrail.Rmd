@@ -77,8 +77,8 @@ That is all you need to add. The trail file (`_tinytrail.yaml`) is created in
 the project root on the first run and updated on every subsequent run:
 
 ```yaml
-$version: 0.1.0
-$learn_more: https://github.com/tinytrail-r/tinytrail
+# Project trail written by the R package tinytrail 0.2.0.
+# Learn more: https://tinytrail-r.github.io/tinytrail/
 scripts:
   01_clean.R:
     description: Clean and reshape survey data
