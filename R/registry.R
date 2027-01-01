@@ -44,6 +44,11 @@
   paste0("'", gsub("'", "''", as.character(v)), "'")
 }
 
+# Quotes a script path only when YAML could misread it (e.g. "[old]/clean.R")
+.yaml_key <- function(key) {
+  if (grepl("^[A-Za-z0-9_./][A-Za-z0-9_./ -]*$", key)) key else .yaml_scalar(key)
+}
+
 .truncate_sample_value <- function(v, max_chars) {
   if (!(is.character(v) || is.factor(v))) return(v)
   s <- as.character(v)
@@ -55,7 +60,7 @@
 .format_dd_yaml <- function(dict) {
   lines <- "data_dictionary:"
   for (script in names(dict)) {
-    lines <- c(lines, paste0("  ", script, ":"))
+    lines <- c(lines, paste0("  ", .yaml_key(script), ":"))
     for (input_name in names(dict[[script]])) {
       lines <- c(lines, paste0("    ", input_name, ":"))
       cols <- dict[[script]][[input_name]]$columns

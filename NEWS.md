@@ -1,3 +1,7 @@
+# tinytrail (development version)
+
+* Scripts with the same file name in different folders now get separate trail entries. Entries are named by the script's path within the project (`survey/clean.R`) instead of the file name only (`clean.R`), so they no longer overwrite each other. Scripts in the project root keep their plain name. The first time a script in a subfolder runs after the update, it takes over its old entry and keeps its `first_run` date.
+
 # tinytrail 0.2.0
 
 ## New features

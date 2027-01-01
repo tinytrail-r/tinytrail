@@ -21,6 +21,10 @@ those) and nothing the code already says plainly.
   wins. There is no render/interactive/script label (tried and reverted in
   #11) and no automatic end detection: hooks on `source()`, knitr or R exit
   were removed in 0.2.0. `record_runtime` is deprecated and ignored.
+- Entries are named by the script's path relative to the project root
+  (`a/clean.R`; plain `clean.R` in the root). Old entries named by file name
+  only are taken over on the next run (`.adopt_old_entry()`). An explicit
+  `name =` is used as is and never takes over an entry.
 - Script name: a Quarto render knits a temporary `report.rmarkdown`, and
   rendering `script.R` knits `script.spin.Rmd`. Both must be recorded as the
   file the user wrote (`report.qmd`, `script.R`), so that a render and an
