@@ -15,7 +15,7 @@ pak::pak("tinytrail-r/tinytrail")
 
 ## Usage
 
-Call `tinytrail()` once near the top of each script. Common write functions are intercepted automatically:
+Call `tinytrail()` once near the top of each script. That's it: files you save with common functions are recorded automatically.
 
 ```r
 library(tinytrail)
@@ -27,9 +27,9 @@ tinytrail(
 
 dat <- read.csv("data/raw/survey.csv")
 
-write.csv(dat, "output/clean.csv")   # auto-tracked
+write.csv(dat, "output/clean.csv")   # recorded automatically
 
-png("output/age_dist.png")           # auto-tracked
+png("output/age_dist.png")           # recorded automatically
 hist(dat$age, main = "Age distribution")
 dev.off()
 
@@ -68,38 +68,39 @@ data_dictionary:
   01_clean.R:
     dat:
       columns:
-        id: [1, 2, 3, 4, 5]
-        age: [34, 52, 28, 41, 37]
-        response: ['yes', 'no', 'yes', 'yes', 'no']
+        'id': [1, 2, 3, 4, 5]
+        'age': [34, 52, 28, 41, 37]
+        'response': ['yes', 'no', 'yes', 'yes', 'no']
 ```
 
-### tinytrail is flexible
+### If a file isn't recorded automatically
 
-For write functions not in the built-in list, pass a `list` to `extra_hooks` with the function names and their file-path arguments:
+`?tinytrail` lists the functions that are recorded automatically. If you save with another function, wrap the file path in `tinytrail_write()`. It records the path and returns it unchanged:
+
+```r
+writeLines(notes, tinytrail_write("output/notes.txt"))
+```
+
+If you use the same function often, add it once with `extra_hooks` instead, giving the function and the name of its file path argument:
 
 ```r
 tinytrail(
   description = "Export results",
-  extra_hooks = list(
-    fn  = c("readr::write_csv", "ggplot2::ggsave"),
-    arg = c("file",             "filename")
-  )
+  extra_hooks = list(fn = "qs2::qs_save", arg = "file")
 )
 ```
 
-*(These two functions are already captured automatically — they're shown here for illustration only.)*
-
 If you use a package whose save or write functions tinytrail doesn't track yet, please [open an issue](https://github.com/tinytrail-r/tinytrail/issues) and name the package and function. I'll see what I can do as soon as possible.
 
-### Manual tracking with `auto = FALSE`
+### Turning automatic recording off
 
-To track only specific outputs, set `auto = FALSE` and use `tinytrail_write()` explicitly. It returns its argument invisibly, so it drops inline into any save call:
+To record only the files you choose, set `auto = FALSE` and wrap those paths in `tinytrail_write()`:
 
 ```r
 tinytrail("Export selected results", auto = FALSE)
 
-write.csv(dat, tinytrail_write("output/clean.csv"))
-saveRDS(model, tinytrail_write(here::here("output/model.rds")))
+write.csv(dat, "output/check.csv")                     # not recorded
+write.csv(dat, tinytrail_write("output/clean.csv"))    # recorded
 ```
 
 <img src="man/figures/trail_sketch.png" width="100%" alt="A pencil sketch of an alpine landscape with winding trails"/>
