@@ -7,9 +7,10 @@ Description: Once initialized, the package leaves a 'tiny trail' of human- and A
     text that makes it effortless to keep track of small to medium-sized
     projects. The package is lightweight (hence 'tiny') and maintains a YAML
     trail file recording which scripts produced which output files. Call
-    tinytrail() once at the top of each script to record metadata, wrap any
-    save call with tinytrail_write() to log the output path, and optionally
-    use tinytrail_dict() to capture a data dictionary for each input data frame.
+    tinytrail() once at the top of each script: files saved with common
+    functions such as write.csv(), saveRDS() and ggsave() are then recorded
+    automatically. Optionally, use tinytrail_dict() to capture a data
+    dictionary for each input data frame.
 License: MIT + file LICENSE
 Depends:
     R (>= 4.1.0)

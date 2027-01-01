@@ -21,17 +21,10 @@ track of small to medium-sized projects. The package is lightweight (hence
 'tiny') and maintains a YAML trail file recording which scripts produced which
 output files.
 
-## The two core functions
+## One line per script
 
-Place two calls in every script and the trail stays current automatically.
-
-| Function | Where to use it |
-|---|---|
-| `tinytrail()` | Once, near the top of every script |
-| `tinytrail_write()` | Inline around any file path you save to |
-
-Call `tinytrail()` once at the top of each script with a short description of
-what the script does:
+Call `tinytrail()` once near the top of each script, with a short description
+of what the script does. Then save your files as you normally would:
 
 ```{r core, eval=FALSE}
 library(tinytrail)
@@ -41,27 +34,15 @@ tinytrail(
   description = "Clean and reshape survey data",
   data_source = "Current Population Survey (BLS)"
 )
+
+survey <- read.csv("data/raw/survey.csv")
+
+write.csv(survey, "data/clean/survey_clean.csv")   # recorded automatically
 ```
 
-Then wrap the file path argument of any save call with `tinytrail_write()`.
-It logs the path and returns it unchanged, so it slots directly into the
-`file =` argument of any write function:
-
-```{r write, eval=FALSE}
-write.csv(
-  survey,
-  file = tinytrail_write("data/clean/survey_clean.csv")
-)
-```
-
-It works equally well with `here::here()`:
-
-```{r here, eval=FALSE}
-write.csv(
-  survey,
-  file = tinytrail_write(here::here("data/clean/survey_clean.csv"))
-)
-```
+Files saved with common functions such as `write.csv()`, `saveRDS()`,
+`ggsave()`, `write_csv()`, `write_xlsx()`, `png()` and `pdf()` are recorded
+automatically. See `?tinytrail` for the full list.
 
 Optionally, put `tinytrail_the_end()` at the end of the script. It records the
 time between `tinytrail()` and this marker as `script_runtime`, which is handy
@@ -101,33 +82,54 @@ scripts:
     - results/table_coefficients.csv
 ```
 
+## If a file isn't recorded automatically
+
+Use `tinytrail_write()` when the default doesn't pick up a file, for example
+because you save with a function that is not in the list. Wrap it around the
+file path. It records the path and returns it unchanged:
+
+```{r write, eval=FALSE}
+writeLines(notes, tinytrail_write("results/notes.txt"))
+```
+
+If you use the same function often, add it once with `extra_hooks` instead:
+
+```{r extra-hooks, eval=FALSE}
+tinytrail(
+  description = "Clean and reshape survey data",
+  extra_hooks = list(fn = "qs2::qs_save", arg = "file")
+)
+```
+
 ## Adding a data dictionary
 
-`tinytrail_dict()` is an optional third function. Place it at the end of a
-read or clean pipeline to capture column names and sample values for each input
-data frame:
+`tinytrail_dict()` is optional. Pipe a data frame into it to capture its column
+names and sample values:
 
 ```{r dict, eval=FALSE}
-survey <- read.csv("data/raw/survey.csv") |>
+survey <- read.csv("data/raw/survey.csv")
+
+survey |>
   tinytrail_dict()
 ```
 
-The entry is stored under the calling script in the trail file:
+The entry is stored under the calling script in the trail file, named after the
+data frame:
 
 ```yaml
 data_dictionary:
   01_clean.R:
     survey:
       columns:
-        id: [1, 2, 3, 4, 5]
-        age: [34, 52, 28, 41, 37]
-        response: ['yes', 'no', 'yes', 'yes', 'no']
+        'id': [1, 2, 3, 4, 5]
+        'age': [34, 52, 28, 41, 37]
+        'response': ['yes', 'no', 'yes', 'yes', 'no']
 ```
 
 To omit sample values and record only column names, use `sample_values = FALSE`:
 
 ```{r dict-no-samples, eval=FALSE}
-survey <- read.csv("data/raw/survey.csv") |>
+survey |>
   tinytrail_dict(sample_values = FALSE)
 ```
 

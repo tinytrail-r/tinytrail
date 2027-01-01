@@ -26,6 +26,9 @@ those) and nothing the code already says plainly.
   file the user wrote (`report.qmd`, `script.R`), so that a render and an
   interactive run share one trail entry (`.knitr_source_name()` in
   `R/detect.R`).
+- Help texts lead with ease of use: one `tinytrail()` call per script is enough.
+  `tinytrail_write()` is the fallback for what isn't recorded automatically.
+  The list in `?tinytrail` must match `.WRITE_HOOKS` in `R/auto_trail.R`.
 - Automatic output recording only records files saved by the user's own code.
   Writes from RStudio internals and from knitr/rmarkdown/evaluate/quarto
   (chunk figures, cache, plot previews) and session temp files are skipped

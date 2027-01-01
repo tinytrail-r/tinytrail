@@ -39,7 +39,8 @@ record their output paths. Default \code{TRUE}. Set to \code{FALSE} to use expli
 \item{extra_hooks}{A \code{list} with elements \code{fn} and \code{arg} specifying
 additional write functions to intercept when \code{auto = TRUE}. \code{fn} is a
 character vector of function names (\code{"my_save"} for a script-level
-function, or \code{"pkg::fn"} for a package function). \code{arg} is a character
+function, which must be defined before \code{tinytrail()} is called, or
+\code{"pkg::fn"} for a package function). \code{arg} is a character
 vector of the corresponding file-path argument names. Functions from
 packages that are not installed are silently skipped.}
 }
@@ -48,15 +49,37 @@ packages that are not installed are silently skipped.}
 creating or updating the YAML trail file in the project root.
 }
 \description{
-Call once near the top of every script. Creates or updates an entry in
-\verb{_tinytrail.yaml} and sets the script name so that outputs can be recorded.
+Call once near the top of every script. That is all most scripts need: it
+creates or updates the script's entry in \verb{_tinytrail.yaml}, and files you
+then save with common functions such as \code{write.csv()}, \code{saveRDS()} and
+\code{ggplot2::ggsave()} are recorded automatically.
 }
-\details{
-By default (\code{auto = TRUE}) common write functions (\code{write.csv}, \code{saveRDS},
-\code{readr::write_csv}, \code{ggplot2::ggsave}, etc.) are hooked automatically so
-their output file paths are captured without any \code{tinytrail_write()} wrapper.
-Set \code{auto = FALSE} to use explicit \code{tinytrail_write()} calls instead.
+\section{Functions recorded automatically}{
+
+\itemize{
+\item \strong{Base R:} \code{write.csv()}, \code{write.csv2()}, \code{write.table()}, \code{saveRDS()},
+\code{save()}
+\item \strong{Graphics devices:} \code{png()}, \code{jpeg()}, \code{tiff()}, \code{bmp()}, \code{pdf()},
+\code{cairo_pdf()}, \code{svg()}, \code{postscript()}
+\item \strong{ggplot2:} \code{ggsave()}
+\item \strong{readr:} \code{write_csv()}, \code{write_tsv()}, \code{write_delim()}, \code{write_rds()}
+\item \strong{data.table:} \code{fwrite()}
+\item \strong{writexl:} \code{write_xlsx()}
+\item \strong{openxlsx:} \code{saveWorkbook()}
+\item \strong{haven:} \code{write_sav()}, \code{write_dta()}, \code{write_sas()}
+\item \strong{arrow:} \code{write_parquet()}, \code{write_feather()}
+\item \strong{jsonlite:} \code{write_json()}
+\item \strong{yaml:} \code{write_yaml()}
+\item \strong{tinytable:} \code{save_tt()}
+\item \strong{kableExtra:} \code{save_kable()}
 }
+
+If you save with another function, add it with \code{extra_hooks} or wrap the
+file path in \code{\link[=tinytrail_write]{tinytrail_write()}}. Also use \code{\link[=tinytrail_write]{tinytrail_write()}} when you save
+through a connection such as \code{gzfile()}, because only file paths given as
+text are recorded automatically.
+}
+
 \examples{
 \donttest{
 withr::with_tempdir({
@@ -73,7 +96,7 @@ withr::with_tempdir({
 }
 }
 \seealso{
-\code{\link[=tinytrail_write]{tinytrail_write()}} to record output paths explicitly,
+\code{\link[=tinytrail_write]{tinytrail_write()}} for files that are not recorded automatically,
 \code{\link[=tinytrail_dict]{tinytrail_dict()}} to capture a data dictionary,
 \code{\link[=tinytrail_the_end]{tinytrail_the_end()}} to record the total runtime.
 }

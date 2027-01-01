@@ -23,13 +23,32 @@
 
 #' Register a script in the project trail
 #'
-#' Call once near the top of every script. Creates or updates an entry in
-#' `_tinytrail.yaml` and sets the script name so that outputs can be recorded.
+#' Call once near the top of every script. That is all most scripts need: it
+#' creates or updates the script's entry in `_tinytrail.yaml`, and files you
+#' then save with common functions such as `write.csv()`, `saveRDS()` and
+#' `ggplot2::ggsave()` are recorded automatically.
 #'
-#' By default (`auto = TRUE`) common write functions (`write.csv`, `saveRDS`,
-#' `readr::write_csv`, `ggplot2::ggsave`, etc.) are hooked automatically so
-#' their output file paths are captured without any `tinytrail_write()` wrapper.
-#' Set `auto = FALSE` to use explicit `tinytrail_write()` calls instead.
+#' @section Functions recorded automatically:
+#' * **Base R:** `write.csv()`, `write.csv2()`, `write.table()`, `saveRDS()`,
+#'   `save()`
+#' * **Graphics devices:** `png()`, `jpeg()`, `tiff()`, `bmp()`, `pdf()`,
+#'   `cairo_pdf()`, `svg()`, `postscript()`
+#' * **ggplot2:** `ggsave()`
+#' * **readr:** `write_csv()`, `write_tsv()`, `write_delim()`, `write_rds()`
+#' * **data.table:** `fwrite()`
+#' * **writexl:** `write_xlsx()`
+#' * **openxlsx:** `saveWorkbook()`
+#' * **haven:** `write_sav()`, `write_dta()`, `write_sas()`
+#' * **arrow:** `write_parquet()`, `write_feather()`
+#' * **jsonlite:** `write_json()`
+#' * **yaml:** `write_yaml()`
+#' * **tinytable:** `save_tt()`
+#' * **kableExtra:** `save_kable()`
+#'
+#' If you save with another function, add it with `extra_hooks` or wrap the
+#' file path in [tinytrail_write()]. Also use [tinytrail_write()] when you save
+#' through a connection such as `gzfile()`, because only file paths given as
+#' text are recorded automatically.
 #'
 #' @param description Character. Description of what the script does.
 #' @param data_source Character. Optional. Enter the sources of data used in
@@ -49,13 +68,14 @@
 #' @param extra_hooks A `list` with elements `fn` and `arg` specifying
 #'   additional write functions to intercept when `auto = TRUE`. `fn` is a
 #'   character vector of function names (`"my_save"` for a script-level
-#'   function, or `"pkg::fn"` for a package function). `arg` is a character
+#'   function, which must be defined before `tinytrail()` is called, or
+#'   `"pkg::fn"` for a package function). `arg` is a character
 #'   vector of the corresponding file-path argument names. Functions from
 #'   packages that are not installed are silently skipped.
 #'
 #' @returns `name` (the script name), invisibly. Called for its side effect of
 #'   creating or updating the YAML trail file in the project root.
-#' @seealso [tinytrail_write()] to record output paths explicitly,
+#' @seealso [tinytrail_write()] for files that are not recorded automatically,
 #'   [tinytrail_dict()] to capture a data dictionary,
 #'   [tinytrail_the_end()] to record the total runtime.
 #' @export
@@ -143,9 +163,20 @@ tinytrail <- function(description,
 
 #' Record an output file path in the trail
 #'
-#' Wraps the file path argument of any save call. Registers the path under the
-#' current script's trail entry and returns the path unchanged, so it can be
-#' dropped inline into any save function.
+#' Most scripts don't need this function: [tinytrail()] already records files
+#' saved with common functions such as `write.csv()`, `saveRDS()` and
+#' `ggplot2::ggsave()`. Use `tinytrail_write()` when the default doesn't pick
+#' up a file.
+#'
+#' Use it when:
+#' * the save function is not in the list in [tinytrail()], for example
+#'   `writeLines()`;
+#' * you save through a connection such as `gzfile()`;
+#' * you turned automatic recording off with `tinytrail(auto = FALSE)`.
+#'
+#' Wrap it around the file path. It records the path and returns it unchanged,
+#' so it fits inside any save call. Wrapping a file that is also recorded
+#' automatically does no harm: it is listed once.
 #'
 #' Requires `tinytrail()` to have been called first in the same session.
 #'
@@ -161,9 +192,9 @@ tinytrail <- function(description,
 #' withr::with_tempdir({
 #'   writeLines("Package: testproject\nVersion: 0.1.0", "DESCRIPTION")
 #'
-#'   tinytrail("Process raw data", name = "analysis.R", auto = FALSE)
-#'   write.csv(mtcars, tinytrail_write("clean.csv"))
-#'   saveRDS(lm(mpg ~ wt, mtcars), tinytrail_write("model.rds"))
+#'   tinytrail("Process raw data", name = "analysis.R")
+#'   write.csv(mtcars, "clean.csv")  # recorded automatically
+#'   writeLines("Some notes", tinytrail_write("notes.txt"))
 #' })
 #' }
 tinytrail_write <- function(file) {
@@ -225,8 +256,7 @@ tinytrail_write <- function(file) {
 #'   before truncating with `"..."`. Default `18L`.
 #'
 #' @return `df`, invisibly.
-#' @seealso [tinytrail()] to initialise the trail, [tinytrail_write()] to
-#'   record output paths explicitly.
+#' @seealso [tinytrail()] to initialise the trail.
 #' @export
 #'
 #' @examples
