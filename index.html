@@ -50,7 +50,7 @@
 <div class="page-header"><h1 id="tinytrail">tinytrail<a class="anchor" aria-label="anchor" href="#tinytrail"></a>
 </h1></div>
 <p><a href="https://CRAN.R-project.org/package=tinytrail" class="external-link"><img src="https://www.r-pkg.org/badges/version/tinytrail" alt="CRAN status"></a></p>
-<p><strong>tinytrail</strong> is a lightweight R package that leaves a ‘tiny trail’ of human- and AI-readable records about each script’s outputs, making it effortless to keep track of small to medium-sized projects.</p>
+<p><strong>tinytrail</strong> is a lightweight R package with no dependencies that leaves a ‘tiny trail’ of human- and AI-readable records about each script’s outputs, making it effortless to keep track of small to medium-sized projects.</p>
 <div class="section level2">
 <h2 id="installation">Installation<a class="anchor" aria-label="anchor" href="#installation"></a>
 </h2>
@@ -82,17 +82,19 @@
 <span></span>
 <span><span class="fu"><a href="reference/tinytrail_the_end.html">tinytrail_the_end</a></span><span class="op">(</span><span class="op">)</span>                  <span class="co"># optional: records script_runtime</span></span></code></pre></div>
 <p><code><a href="reference/tinytrail.html">tinytrail()</a></code> detects the script name and creates or updates <code>_tinytrail.yaml</code>:</p>
-<div class="sourceCode" id="cb3"><pre class="sourceCode yaml"><code class="sourceCode yaml"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a><span class="fu">scripts</span><span class="kw">:</span></span>
-<span id="cb3-2"><a href="#cb3-2" tabindex="-1"></a><span class="at">  </span><span class="fu">01_clean.R</span><span class="kw">:</span></span>
-<span id="cb3-3"><a href="#cb3-3" tabindex="-1"></a><span class="at">    </span><span class="fu">description</span><span class="kw">:</span><span class="at"> Clean and summarise survey data</span></span>
-<span id="cb3-4"><a href="#cb3-4" tabindex="-1"></a><span class="at">    </span><span class="fu">data_source</span><span class="kw">:</span><span class="at"> Current Population Survey (BLS)</span></span>
-<span id="cb3-5"><a href="#cb3-5" tabindex="-1"></a><span class="at">    </span><span class="fu">first_run</span><span class="kw">:</span><span class="at"> </span><span class="st">'2026-06-27 09:00'</span></span>
-<span id="cb3-6"><a href="#cb3-6" tabindex="-1"></a><span class="at">    </span><span class="fu">latest_run</span><span class="kw">:</span><span class="at"> </span><span class="st">'2026-06-27 09:01'</span></span>
-<span id="cb3-7"><a href="#cb3-7" tabindex="-1"></a><span class="at">    </span><span class="fu">script_runtime</span><span class="kw">:</span><span class="at"> 0.2 min</span></span>
-<span id="cb3-8"><a href="#cb3-8" tabindex="-1"></a><span class="at">    </span><span class="fu">n_outputs</span><span class="kw">:</span><span class="at"> </span><span class="dv">2</span></span>
-<span id="cb3-9"><a href="#cb3-9" tabindex="-1"></a><span class="at">    </span><span class="fu">outputs</span><span class="kw">:</span></span>
-<span id="cb3-10"><a href="#cb3-10" tabindex="-1"></a><span class="at">    </span><span class="kw">-</span><span class="at"> output/age_dist.png</span></span>
-<span id="cb3-11"><a href="#cb3-11" tabindex="-1"></a><span class="at">    </span><span class="kw">-</span><span class="at"> output/clean.csv</span></span></code></pre></div>
+<div class="sourceCode" id="cb3"><pre class="sourceCode yaml"><code class="sourceCode yaml"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a><span class="co"># Project trail written by the R package tinytrail 0.2.0.</span></span>
+<span id="cb3-2"><a href="#cb3-2" tabindex="-1"></a><span class="co"># Learn more: https://tinytrail-r.github.io/tinytrail/</span></span>
+<span id="cb3-3"><a href="#cb3-3" tabindex="-1"></a><span class="fu">scripts</span><span class="kw">:</span></span>
+<span id="cb3-4"><a href="#cb3-4" tabindex="-1"></a><span class="at">  </span><span class="fu">01_clean.R</span><span class="kw">:</span></span>
+<span id="cb3-5"><a href="#cb3-5" tabindex="-1"></a><span class="at">    </span><span class="fu">description</span><span class="kw">:</span><span class="at"> Clean and summarise survey data</span></span>
+<span id="cb3-6"><a href="#cb3-6" tabindex="-1"></a><span class="at">    </span><span class="fu">data_source</span><span class="kw">:</span><span class="at"> Current Population Survey (BLS)</span></span>
+<span id="cb3-7"><a href="#cb3-7" tabindex="-1"></a><span class="at">    </span><span class="fu">first_run</span><span class="kw">:</span><span class="at"> </span><span class="st">'2026-06-27 09:00'</span></span>
+<span id="cb3-8"><a href="#cb3-8" tabindex="-1"></a><span class="at">    </span><span class="fu">latest_run</span><span class="kw">:</span><span class="at"> </span><span class="st">'2026-06-27 09:01'</span></span>
+<span id="cb3-9"><a href="#cb3-9" tabindex="-1"></a><span class="at">    </span><span class="fu">script_runtime</span><span class="kw">:</span><span class="at"> 0.2 min</span></span>
+<span id="cb3-10"><a href="#cb3-10" tabindex="-1"></a><span class="at">    </span><span class="fu">n_outputs</span><span class="kw">:</span><span class="at"> </span><span class="dv">2</span></span>
+<span id="cb3-11"><a href="#cb3-11" tabindex="-1"></a><span class="at">    </span><span class="fu">outputs</span><span class="kw">:</span></span>
+<span id="cb3-12"><a href="#cb3-12" tabindex="-1"></a><span class="at">    </span><span class="kw">-</span><span class="at"> output/age_dist.png</span></span>
+<span id="cb3-13"><a href="#cb3-13" tabindex="-1"></a><span class="at">    </span><span class="kw">-</span><span class="at"> output/clean.csv</span></span></code></pre></div>
 <p>Optionally, pipe data frames through <code><a href="reference/tinytrail_dict.html">tinytrail_dict()</a></code> to capture column names and sample values:</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># ... cleaning and preparing data ...</span></span>
@@ -112,12 +114,12 @@
 </h3>
 <p><code><a href="reference/tinytrail.html">?tinytrail</a></code> lists the functions that are recorded automatically. If you save with another function, wrap the file path in <code><a href="reference/tinytrail_write.html">tinytrail_write()</a></code>. It records the path and returns it unchanged:</p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/writeLines.html" class="external-link">writeLines</a></span><span class="op">(</span><span class="va">notes</span>, <span class="fu"><a href="reference/tinytrail_write.html">tinytrail_write</a></span><span class="op">(</span><span class="st">"output/notes.txt"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/cat.html" class="external-link">cat</a></span><span class="op">(</span><span class="va">notes</span>, file <span class="op">=</span> <span class="fu"><a href="reference/tinytrail_write.html">tinytrail_write</a></span><span class="op">(</span><span class="st">"output/notes.txt"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <p>If you use the same function often, add it once with <code>extra_hooks</code> instead, giving the function and the name of its file path argument:</p>
 <div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="reference/tinytrail.html">tinytrail</a></span><span class="op">(</span></span>
 <span>  description <span class="op">=</span> <span class="st">"Export results"</span>,</span>
-<span>  extra_hooks <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>fn <span class="op">=</span> <span class="st">"qs2::qs_save"</span>, arg <span class="op">=</span> <span class="st">"file"</span><span class="op">)</span></span>
+<span>  extra_hooks <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>fn <span class="op">=</span> <span class="st">"mypackage::save_report"</span>, arg <span class="op">=</span> <span class="st">"path"</span><span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
 <p>If you use a package whose save or write functions tinytrail doesn’t track yet, please <a href="https://github.com/tinytrail-r/tinytrail/issues" class="external-link">open an issue</a> and name the package and function. I’ll see what I can do as soon as possible.</p>
 </div>

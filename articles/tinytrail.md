@@ -62,8 +62,8 @@ created in the project root on the first run and updated on every
 subsequent run:
 
 ``` yaml
-$version: 0.1.0
-$learn_more: https://github.com/tinytrail-r/tinytrail
+# Project trail written by the R package tinytrail 0.2.0.
+# Learn more: https://tinytrail-r.github.io/tinytrail/
 scripts:
   01_clean.R:
     description: Clean and reshape survey data
@@ -96,7 +96,7 @@ It records the path and returns it unchanged:
 
 ``` r
 
-writeLines(notes, tinytrail_write("results/notes.txt"))
+cat(notes, file = tinytrail_write("results/notes.txt"))
 ```
 
 If you use the same function often, add it once with `extra_hooks`
@@ -106,7 +106,7 @@ instead:
 
 tinytrail(
   description = "Clean and reshape survey data",
-  extra_hooks = list(fn = "qs2::qs_save", arg = "file")
+  extra_hooks = list(fn = "mypackage::save_report", arg = "path")
 )
 ```
 

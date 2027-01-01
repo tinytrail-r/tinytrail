@@ -30,7 +30,7 @@ Use it when:
 
 - the save function is not in the list in
   [`tinytrail()`](https://tinytrail-r.github.io/tinytrail/reference/tinytrail.md),
-  for example [`writeLines()`](https://rdrr.io/r/base/writeLines.html);
+  for example [`cat()`](https://rdrr.io/r/base/cat.html);
 
 - you save through a connection such as
   [`gzfile()`](https://rdrr.io/r/base/connections.html);
@@ -61,7 +61,7 @@ withr::with_tempdir({
 
   tinytrail("Process raw data", name = "analysis.R")
   write.csv(mtcars, "clean.csv")  # recorded automatically
-  writeLines("Some notes", tinytrail_write("notes.txt"))
+  cat("Some notes", file = tinytrail_write("notes.txt"))
 })
 # }
 ```

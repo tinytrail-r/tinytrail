@@ -56,7 +56,8 @@ then save with common functions such as <code><a href="https://rdrr.io/r/utils/w
 <span>  record_runtime <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  name <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  auto <span class="op">=</span> <span class="cn">TRUE</span>,</span>
-<span>  extra_hooks <span class="op">=</span> <span class="cn">NULL</span></span>
+<span>  extra_hooks <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  ignore <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -86,7 +87,9 @@ takes, put <code><a href="tinytrail_the_end.html">tinytrail_the_end()</a></code>
 
 
 <dt id="arg-name">name<a class="anchor" aria-label="anchor" href="#arg-name"></a></dt>
-<dd><p>Character. Override the auto-detected script name. Intended for
+<dd><p>Character. Override the auto-detected script name, which is the
+script's path within the project (e.g. <code>"clean.R"</code> or <code>"survey/clean.R"</code>),
+so same-named scripts in different folders stay separate. Intended for
 use in tests and non-standard execution environments where auto-detection
 is unavailable.</p></dd>
 
@@ -106,6 +109,14 @@ function, which must be defined before <code>tinytrail()</code> is called, or
 vector of the corresponding file-path argument names. Functions from
 packages that are not installed are silently skipped.</p></dd>
 
+
+<dt id="arg-ignore">ignore<a class="anchor" aria-label="anchor" href="#arg-ignore"></a></dt>
+<dd><p>Character vector. Leave out automatically recorded files whose
+file name contains any of these strings, for example <code>ignore = "_tmp_"</code> for
+files that are only saved temporarily. The strings are matched as plain
+text, upper and lower case matter, and folder names are not checked. Files
+passed to <code><a href="tinytrail_write.html">tinytrail_write()</a></code> are always recorded.</p></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
@@ -116,22 +127,114 @@ creating or updating the YAML trail file in the project root.</p>
     <h2 id="functions-recorded-automatically">Functions recorded automatically<a class="anchor" aria-label="anchor" href="#functions-recorded-automatically"></a></h2>
 
 
-<ul><li><p><strong>Base R:</strong> <code><a href="https://rdrr.io/r/utils/write.table.html" class="external-link">write.csv()</a></code>, <code><a href="https://rdrr.io/r/utils/write.table.html" class="external-link">write.csv2()</a></code>, <code><a href="https://rdrr.io/r/utils/write.table.html" class="external-link">write.table()</a></code>, <code><a href="https://rdrr.io/r/base/readRDS.html" class="external-link">saveRDS()</a></code>,
-<code><a href="https://rdrr.io/r/base/save.html" class="external-link">save()</a></code></p></li>
+<p>Base R and graphics:</p><ul><li><p><strong>Base R:</strong> <code><a href="https://rdrr.io/r/utils/write.table.html" class="external-link">write.csv()</a></code>, <code><a href="https://rdrr.io/r/utils/write.table.html" class="external-link">write.csv2()</a></code>, <code><a href="https://rdrr.io/r/utils/write.table.html" class="external-link">write.table()</a></code>, <code><a href="https://rdrr.io/r/base/readRDS.html" class="external-link">saveRDS()</a></code>,
+<code><a href="https://rdrr.io/r/base/save.html" class="external-link">save()</a></code>, <code><a href="https://rdrr.io/r/base/write.html" class="external-link">write()</a></code>, <code><a href="https://rdrr.io/r/base/writeLines.html" class="external-link">writeLines()</a></code>, <code><a href="https://rdrr.io/r/base/dput.html" class="external-link">dput()</a></code>, <code><a href="https://rdrr.io/r/base/dump.html" class="external-link">dump()</a></code>, <code><a href="https://rdrr.io/r/base/sink.html" class="external-link">sink()</a></code></p></li>
 <li><p><strong>Graphics devices:</strong> <code><a href="https://rdrr.io/r/grDevices/png.html" class="external-link">png()</a></code>, <code><a href="https://rdrr.io/r/grDevices/png.html" class="external-link">jpeg()</a></code>, <code><a href="https://rdrr.io/r/grDevices/png.html" class="external-link">tiff()</a></code>, <code><a href="https://rdrr.io/r/grDevices/png.html" class="external-link">bmp()</a></code>, <code><a href="https://rdrr.io/r/grDevices/pdf.html" class="external-link">pdf()</a></code>,
-<code><a href="https://rdrr.io/r/grDevices/cairo.html" class="external-link">cairo_pdf()</a></code>, <code><a href="https://rdrr.io/r/grDevices/cairo.html" class="external-link">svg()</a></code>, <code><a href="https://rdrr.io/r/grDevices/postscript.html" class="external-link">postscript()</a></code></p></li>
+<code><a href="https://rdrr.io/r/grDevices/cairo.html" class="external-link">cairo_pdf()</a></code>, <code><a href="https://rdrr.io/r/grDevices/cairo.html" class="external-link">cairo_ps()</a></code>, <code><a href="https://rdrr.io/r/grDevices/cairo.html" class="external-link">svg()</a></code>, <code><a href="https://rdrr.io/r/grDevices/postscript.html" class="external-link">postscript()</a></code>, <code><a href="https://rdrr.io/r/grDevices/dev2bitmap.html" class="external-link">bitmap()</a></code></p></li>
+<li><p><strong>ragg:</strong> <code>agg_png()</code>, <code>agg_jpeg()</code>, <code>agg_tiff()</code>, <code>agg_webp()</code>, <code>agg_ppm()</code></p></li>
+<li><p><strong>Cairo:</strong> <code>Cairo()</code>, <code>CairoPNG()</code>, <code>CairoJPEG()</code>, <code>CairoTIFF()</code>,
+<code>CairoPDF()</code>, <code>CairoSVG()</code>, <code>CairoPS()</code></p></li>
+<li><p><strong>svglite, ggiraph, devEMF, tikzDevice:</strong> <code>svglite()</code>, <code>dsvg()</code>, <code>emf()</code>,
+<code>tikz()</code></p></li>
 <li><p><strong>ggplot2:</strong> <code>ggsave()</code></p></li>
-<li><p><strong>readr:</strong> <code>write_csv()</code>, <code>write_tsv()</code>, <code>write_delim()</code>, <code>write_rds()</code></p></li>
+<li><p><strong>cowplot:</strong> <code>save_plot()</code>, <code>ggsave2()</code></p></li>
+<li><p><strong>gganimate:</strong> <code>anim_save()</code></p></li>
+<li><p><strong>gifski:</strong> <code>gifski()</code>, <code>save_gif()</code></p></li>
+<li><p><strong>animation:</strong> <code>saveGIF()</code>, <code>saveVideo()</code>, <code>saveHTML()</code></p></li>
+<li><p><strong>av:</strong> <code>av_encode_video()</code>, <code>av_capture_graphics()</code></p></li>
+<li><p><strong>DiagrammeR:</strong> <code>export_graph()</code></p></li>
+<li><p><strong>rgl:</strong> <code>writeOBJ()</code>, <code>writeSTL()</code>, <code>writePLY()</code>, <code>rgl.postscript()</code></p></li>
+<li><p><strong>rsvg:</strong> <code>rsvg_png()</code>, <code>rsvg_webp()</code>, <code>rsvg_pdf()</code>, <code>rsvg_svg()</code>,
+<code>rsvg_ps()</code>, <code>rsvg_eps()</code></p></li>
+<li><p><strong>magick:</strong> <code>image_write()</code>, <code>image_write_gif()</code>, <code>image_write_video()</code></p></li>
+<li><p><strong>png, jpeg, tiff, webp:</strong> <code>writePNG()</code>, <code>writeJPEG()</code>, <code>writeTIFF()</code>,
+<code>write_webp()</code></p></li>
+<li><p><strong>ijtiff, pixmap:</strong> <code>write_tif()</code>, <code>write.pnm()</code></p></li>
+</ul><p>Data:</p><ul><li><p><strong>readr:</strong> <code>write_csv()</code>, <code>write_csv2()</code>, <code>write_tsv()</code>, <code>write_delim()</code>,
+<code>write_excel_csv()</code>, <code>write_excel_csv2()</code>, <code>write_rds()</code>, <code>write_lines()</code>,
+<code>write_file()</code></p></li>
+<li><p><strong>vroom:</strong> <code>vroom_write()</code>, <code>vroom_write_lines()</code></p></li>
 <li><p><strong>data.table:</strong> <code>fwrite()</code></p></li>
-<li><p><strong>writexl:</strong> <code>write_xlsx()</code></p></li>
-<li><p><strong>openxlsx:</strong> <code>saveWorkbook()</code></p></li>
-<li><p><strong>haven:</strong> <code>write_sav()</code>, <code>write_dta()</code>, <code>write_sas()</code></p></li>
-<li><p><strong>arrow:</strong> <code>write_parquet()</code>, <code>write_feather()</code></p></li>
+<li><p><strong>nanoparquet:</strong> <code>write_parquet()</code>, <code>append_parquet()</code></p></li>
+<li><p><strong>arrow:</strong> <code>write_parquet()</code>, <code>write_feather()</code>, <code>write_ipc_file()</code>,
+<code>write_ipc_stream()</code>, <code>write_csv_arrow()</code>, and the folders written by
+<code>write_dataset()</code>, <code>write_csv_dataset()</code>, <code>write_tsv_dataset()</code> and
+<code>write_delim_dataset()</code></p></li>
+<li><p><strong>duckplyr:</strong> <code>compute_parquet()</code>, <code>compute_csv()</code></p></li>
+<li><p><strong>feather:</strong> <code>write_feather()</code></p></li>
+<li><p><strong>fst:</strong> <code>write_fst()</code>, <code>write.fst()</code></p></li>
+<li><p><strong>qs2, qs:</strong> <code>qs_save()</code>, <code>qd_save()</code>, <code>qsave()</code></p></li>
+<li><p><strong>haven:</strong> <code>write_sav()</code>, <code>write_dta()</code>, <code>write_sas()</code>, <code>write_xpt()</code></p></li>
+<li><p><strong>foreign:</strong> <code>write.dta()</code>, <code>write.dbf()</code>, <code>write.foreign()</code> (the data file),
+<code>write.arff()</code></p></li>
+<li><p><strong>readstata13:</strong> <code>save.dta13()</code></p></li>
+<li><p><strong>SASxport:</strong> <code>write.xport()</code></p></li>
+<li><p><strong>R.matlab, rmatio:</strong> <code>writeMat()</code>, <code>write.mat()</code></p></li>
+<li><p><strong>xgboost, safetensors:</strong> <code>xgb.save()</code>, <code>safe_save_file()</code></p></li>
 <li><p><strong>jsonlite:</strong> <code>write_json()</code></p></li>
 <li><p><strong>yaml:</strong> <code>write_yaml()</code></p></li>
-<li><p><strong>tinytable:</strong> <code>save_tt()</code></p></li>
+<li><p><strong>xml2:</strong> <code>write_xml()</code>, <code>write_html()</code></p></li>
+<li><p><strong>ini, configr:</strong> <code>write.ini()</code>, <code>write.config()</code></p></li>
+<li><p><strong>stringi:</strong> <code>stri_write_lines()</code></p></li>
+<li><p><strong>rio:</strong> <code>export()</code></p></li>
+<li><p><strong>ape, seqinr:</strong> <code>write.tree()</code>, <code>write.nexus()</code>, <code>write.dna()</code>,
+<code>write.FASTA()</code>, <code>write.fasta()</code></p></li>
+<li><p><strong>RNifti, tuneR:</strong> <code>writeNifti()</code>, <code>writeWave()</code></p></li>
+<li><p><strong>Archives:</strong> <code><a href="https://rdrr.io/r/utils/zip.html" class="external-link">zip()</a></code> and <code><a href="https://rdrr.io/r/utils/tar.html" class="external-link">tar()</a></code> in utils, <code><a href="https://rdrr.io/r/utils/zip.html" class="external-link">zip()</a></code> and <code>zipr()</code> in zip,
+<code>archive_write_files()</code> and <code>archive_write_dir()</code> in archive</p></li>
+</ul><p>Excel and OpenDocument:</p><ul><li><p><strong>writexl:</strong> <code>write_xlsx()</code></p></li>
+<li><p><strong>openxlsx:</strong> <code>write.xlsx()</code>, <code>saveWorkbook()</code></p></li>
+<li><p><strong>openxlsx2:</strong> <code>write_xlsx()</code>, <code>wb_save()</code> (but not <code>wb$save()</code>)</p></li>
+<li><p><strong>xlsx:</strong> <code>write.xlsx()</code>, <code>write.xlsx2()</code>, <code>saveWorkbook()</code></p></li>
+<li><p><strong>XLConnect:</strong> <code>saveWorkbook()</code>, <code>writeWorksheetToFile()</code>,
+<code>writeNamedRegionToFile()</code></p></li>
+<li><p><strong>WriteXLS:</strong> <code>WriteXLS()</code></p></li>
+<li><p><strong>readODS:</strong> <code>write_ods()</code>, <code>write_fods()</code></p></li>
+</ul><p>Tables, documents and web pages:</p><ul><li><p><strong>tinytable:</strong> <code>save_tt()</code></p></li>
 <li><p><strong>kableExtra:</strong> <code>save_kable()</code></p></li>
-</ul><p>If you save with another function, add it with <code>extra_hooks</code> or wrap the
+<li><p><strong>gt:</strong> <code>gtsave()</code></p></li>
+<li><p><strong>xtable:</strong> <code><a href="https://rdrr.io/r/base/print.html" class="external-link">print()</a></code> with <code>file</code></p></li>
+<li><p><strong>stargazer:</strong> <code>stargazer()</code> with <code>out</code></p></li>
+<li><p><strong>texreg:</strong> <code>texreg()</code>, <code>htmlreg()</code>, <code>wordreg()</code>, <code>screenreg()</code> and
+<code>plotreg()</code> with <code>file</code></p></li>
+<li><p><strong>Hmisc:</strong> <code>latex()</code> and <code>html()</code> for data frames</p></li>
+<li><p><strong>tables, tableHTML:</strong> <code><a href="https://rdrr.io/r/utils/toLatex.html" class="external-link">toLatex()</a></code>, <code>toHTML()</code>, <code>write_tableHTML()</code></p></li>
+<li><p><strong>memisc:</strong> <code>write_html()</code>, <code>write.mtable()</code></p></li>
+<li><p><strong>formatters:</strong> <code>export_as_txt()</code>, <code>export_as_rtf()</code></p></li>
+<li><p><strong>reporter:</strong> <code>write_report()</code></p></li>
+<li><p><strong>arsenal:</strong> <code>write2word()</code>, <code>write2html()</code>, <code>write2pdf()</code></p></li>
+<li><p><strong>compareGroups:</strong> <code>export2word()</code>, <code>export2pdf()</code></p></li>
+<li><p><strong>flextable:</strong> <code>save_as_docx()</code>, <code>save_as_html()</code>, <code>save_as_pptx()</code>,
+<code>save_as_image()</code>, <code>save_as_rtf()</code></p></li>
+<li><p><strong>officer:</strong> <code><a href="https://rdrr.io/r/base/print.html" class="external-link">print()</a></code> with <code>target</code></p></li>
+<li><p><strong>huxtable:</strong> <code>quick_docx()</code>, <code>quick_xlsx()</code>, <code>quick_html()</code>, <code>quick_pdf()</code>,
+<code>quick_pptx()</code>, <code>quick_latex()</code>, <code>quick_rtf()</code></p></li>
+<li><p><strong>htmlwidgets, htmltools:</strong> <code>saveWidget()</code>, <code>save_html()</code></p></li>
+<li><p><strong>visNetwork, networkD3:</strong> <code>visSave()</code>, <code>saveNetwork()</code></p></li>
+<li><p><strong>webshot, webshot2:</strong> <code>webshot()</code></p></li>
+<li><p><strong>pagedown:</strong> <code>chrome_print()</code> with <code>output</code></p></li>
+<li><p><strong>qpdf, pdftools:</strong> <code>pdf_combine()</code>, <code>pdf_subset()</code>, <code>pdf_compress()</code>,
+<code>pdf_rotate_pages()</code>, <code>pdf_overlay_stamp()</code>, <code>pdf_convert()</code> with <code>filenames</code></p></li>
+<li><p><strong>knitr, bibtex:</strong> <code>write_bib()</code>, <code>write.bib()</code></p></li>
+<li><p><strong>plotly:</strong> <code>save_image()</code></p></li>
+</ul><p>Maps, grids and networks:</p><ul><li><p><strong>sf:</strong> <code>st_write()</code>, <code>write_sf()</code></p></li>
+<li><p><strong>terra:</strong> <code>writeRaster()</code>, <code>writeVector()</code>, <code>writeCDF()</code></p></li>
+<li><p><strong>raster:</strong> <code>writeRaster()</code></p></li>
+<li><p><strong>stars:</strong> <code>write_stars()</code></p></li>
+<li><p><strong>tmap:</strong> <code>tmap_save()</code></p></li>
+<li><p><strong>mapsf:</strong> <code>mf_png()</code>, <code>mf_svg()</code></p></li>
+<li><p><strong>sp:</strong> <code>write.asciigrid()</code></p></li>
+<li><p><strong>geojsonio:</strong> <code>geojson_write()</code>, <code>topojson_write()</code></p></li>
+<li><p><strong>ncdf4, RNetCDF:</strong> <code>nc_create()</code>, <code>create.nc()</code></p></li>
+<li><p><strong>igraph:</strong> <code>write_graph()</code></p></li>
+</ul><p>This also works when another package calls one of these functions for you. That
+covers, for example, <code>sjPlot::tab_model()</code>, <code>fixest::etable()</code>,
+<code>pheatmap::pheatmap()</code>, <code>VennDiagram::venn.diagram()</code>, <code>r2rtf::write_rtf()</code>,
+<code>expss::write_labelled_xlsx()</code> and <code>datawizard::data_write()</code>. A
+file that is saved under a temporary name and then renamed is listed under the
+temporary name. Use <code>ignore</code> to leave out the temporary name, and
+<code><a href="tinytrail_write.html">tinytrail_write()</a></code> to record the final one.</p>
+<p>If you save with another function, add it with <code>extra_hooks</code> or wrap the
 file path in <code><a href="tinytrail_write.html">tinytrail_write()</a></code>. Also use <code><a href="tinytrail_write.html">tinytrail_write()</a></code> when you save
 through a connection such as <code><a href="https://rdrr.io/r/base/connections.html" class="external-link">gzfile()</a></code>, because only file paths given as
 text are recorded automatically.</p>
@@ -157,8 +260,8 @@ text are recorded automatically.</p>
 <span class="r-in"><span>  <span class="fu"><a href="https://rdrr.io/r/utils/write.table.html" class="external-link">write.csv</a></span><span class="op">(</span><span class="va">mtcars</span>, <span class="st">"clean.csv"</span><span class="op">)</span></span></span>
 <span class="r-in"><span>  <span class="fu"><a href="https://rdrr.io/r/grDevices/png.html" class="external-link">png</a></span><span class="op">(</span><span class="st">"age_dist.png"</span><span class="op">)</span>; <span class="fu"><a href="https://rdrr.io/r/graphics/hist.html" class="external-link">hist</a></span><span class="op">(</span><span class="va">mtcars</span><span class="op">$</span><span class="va">mpg</span>, main <span class="op">=</span> <span class="st">"MPG"</span><span class="op">)</span>; <span class="fu"><a href="https://rdrr.io/r/grDevices/dev.html" class="external-link">dev.off</a></span><span class="op">(</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="op">}</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> agg_record_19addb984fa </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                      2 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> agg_record_19715d5e0e57 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                       2 </span>
 <span class="r-in"><span><span class="co"># }</span></span></span>
 </code></pre></div>
     </div>
