@@ -16,16 +16,27 @@
   which(vapply(sys.calls(), is_source, logical(1)))
 }
 
-.script_dir <- function() {
+# Path of the innermost source()d file, or NULL. With source(chdir = TRUE) a
+# relative path refers to the folder R was in before the change (`owd`).
+.sourced_path <- function() {
   idx <- .source_frame_idx()
-  if (length(idx) > 0) {
-    frame <- sys.frame(idx[length(idx)])
-    path  <- if (is.character(frame$ofile)) frame$ofile
-              else if (is.character(frame$file)) frame$file
-              else NULL
-    if (!is.null(path) && nzchar(path))
-      return(dirname(normalizePath(path, mustWork = FALSE)))
-  }
+  if (length(idx) == 0L) return(NULL)
+  frame <- sys.frame(idx[length(idx)])
+  path  <- if (is.character(frame$ofile)) frame$ofile
+            else if (is.character(frame$file)) frame$file
+            else NULL
+  if (is.null(path) || !nzchar(path)) return(NULL)
+  owd <- get0("owd", envir = frame, inherits = FALSE)
+  if (is.character(owd) && !is.na(owd) && !.is_absolute_path(path))
+    path <- file.path(owd, path)
+  path
+}
+
+.is_absolute_path <- function(path) grepl("^(/|~|[A-Za-z]:|\\\\)", path)
+
+.script_dir <- function() {
+  path <- .sourced_path()
+  if (!is.null(path)) return(dirname(normalizePath(path, mustWork = FALSE)))
   if (requireNamespace("knitr", quietly = TRUE)) {
     input <- tryCatch(knitr::current_input(dir = TRUE), error = function(e) NULL)
     if (is.character(input) && nzchar(input))
@@ -39,30 +50,45 @@
   NULL
 }
 
-.get_current_script_name <- function() {
+# Path of the running script as the user wrote it, or NULL.
+.get_current_script_path <- function() {
   # 1. source() call stack -- standard usage
-  idx <- .source_frame_idx()
-  if (length(idx) > 0) {
-    frame <- sys.frame(idx[length(idx)])
-    path  <- if (is.character(frame$ofile)) frame$ofile
-              else if (is.character(frame$file)) frame$file
-              else NULL
-    if (!is.null(path) && nzchar(path)) return(basename(path))
-  }
+  path <- .sourced_path()
+  if (!is.null(path)) return(path)
   # 2. knitr / Quarto rendering
   if (requireNamespace("knitr", quietly = TRUE)) {
     input <- tryCatch(knitr::current_input(dir = TRUE), error = function(e) NULL)
-    if (is.character(input) && nzchar(input)) return(.knitr_source_name(input))
+    if (is.character(input) && nzchar(input))
+      return(file.path(dirname(input), .knitr_source_name(input)))
   }
   # 3. Rscript path/to/script.R
   file_arg <- grep("^--file=", commandArgs(trailingOnly = FALSE), value = TRUE)
-  if (length(file_arg) > 0) return(basename(sub("^--file=", "", file_arg[[1L]])))
+  if (length(file_arg) > 0) return(sub("^--file=", "", file_arg[[1L]]))
   # 4. RStudio interactive fallback
   if (requireNamespace("rstudioapi", quietly = TRUE) && rstudioapi::isAvailable()) {
     path <- tryCatch(rstudioapi::getSourceEditorContext()$path, error = function(e) NULL)
-    if (is.character(path) && nzchar(path)) return(basename(path))
+    if (is.character(path) && nzchar(path)) return(path)
   }
   NULL
+}
+
+# Name of the running script's trail entry: its path relative to the project
+# root, so that a/clean.R and b/clean.R are separate entries.
+.get_current_script_name <- function(root = .find_root()) {
+  path <- .get_current_script_path()
+  if (is.null(path)) NULL else .relative_script_name(path, root)
+}
+
+# `path` relative to `root`, with forward slashes on every platform. Just the
+# file name when the file is outside `root` or can't be found (e.g. a relative
+# source() path after the script called setwd()).
+.relative_script_name <- function(path, root) {
+  norm <- function(p) normalizePath(p, winslash = "/", mustWork = FALSE)
+  path   <- norm(path)
+  prefix <- sub("/*$", "/", norm(root))
+  fold   <- if (.Platform$OS.type == "windows") tolower else identity
+  if (startsWith(fold(path), fold(prefix))) substring(path, nchar(prefix) + 1L)
+  else basename(path)
 }
 
 # Map the file knitr is processing back to the file the user wrote.

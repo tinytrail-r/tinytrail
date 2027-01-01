@@ -168,7 +168,7 @@ test_that("tinytrail_dict() records missing values in text and factor columns as
   df <- data.frame(text = c("a", NA), fct = factor(c(NA, "b")), all_na = NA_character_)
   expect_no_error(tinytrail_dict(df, df_name = "df"))
 
-  columns <- yaml::read_yaml("_tinytrail.yaml")$data_dictionary[["test.R"]]$df$columns
+  columns <- read_trail()$data_dictionary[["test.R"]]$df$columns
   expect_setequal(columns$text, list("a", NULL))
   expect_setequal(columns$fct, list("b", NULL))
   expect_equal(columns$all_na, list(NULL, NULL))
