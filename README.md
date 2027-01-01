@@ -80,7 +80,7 @@ data_dictionary:
 `?tinytrail` lists the functions that are recorded automatically. If you save with another function, wrap the file path in `tinytrail_write()`. It records the path and returns it unchanged:
 
 ```r
-writeLines(notes, tinytrail_write("output/notes.txt"))
+cat(notes, file = tinytrail_write("output/notes.txt"))
 ```
 
 If you use the same function often, add it once with `extra_hooks` instead, giving the function and the name of its file path argument:
@@ -88,7 +88,7 @@ If you use the same function often, add it once with `extra_hooks` instead, givi
 ```r
 tinytrail(
   description = "Export results",
-  extra_hooks = list(fn = "qs2::qs_save", arg = "file")
+  extra_hooks = list(fn = "mypackage::save_report", arg = "path")
 )
 ```
 

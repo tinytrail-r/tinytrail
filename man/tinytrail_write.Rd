@@ -22,7 +22,7 @@ up a file.
 Use it when:
 \itemize{
 \item the save function is not in the list in \code{\link[=tinytrail]{tinytrail()}}, for example
-\code{writeLines()};
+\code{cat()};
 \item you save through a connection such as \code{gzfile()};
 \item you turned automatic recording off with \code{tinytrail(auto = FALSE)}.
 }
@@ -40,7 +40,7 @@ withr::with_tempdir({
 
   tinytrail("Process raw data", name = "analysis.R")
   write.csv(mtcars, "clean.csv")  # recorded automatically
-  writeLines("Some notes", tinytrail_write("notes.txt"))
+  cat("Some notes", file = tinytrail_write("notes.txt"))
 })
 }
 }

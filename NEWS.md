@@ -1,5 +1,11 @@
 # tinytrail (development version)
 
+* `tinytrail()` now records files saved with about 180 more functions for plots, tables and data files, including nanoparquet, openxlsx2, xlsx, `rio::export()`, gt, flextable, officer, texreg, Cairo, magick, ragg, svglite, sf, terra, fst, qs2, `writeLines()` and `sink()`. See `?tinytrail` for the full list.
+* `tinytrail()` has a new argument `ignore`: files whose name contains one of these strings, such as `ignore = "_tmp_"`, are left out of the trail.
+* `tinytrail()` starts faster. It no longer loads the packages it can record from; each one is set up when your script loads it.
+* Files are now recorded when you call `tinytrail::tinytrail()` without `library(tinytrail)`. Before, nothing was recorded.
+* Files that packages save in their own data and cache folders, such as downloaded fonts, are not recorded.
+* `ggsave(path = )` is now recorded with its folder.
 * Scripts with the same file name in different folders now get separate trail entries. Entries are named by the script's path within the project (`survey/clean.R`) instead of the file name only (`clean.R`), so they no longer overwrite each other. Scripts in the project root keep their plain name. The first time a script in a subfolder runs after the update, it takes over its old entry and keeps its `first_run` date.
 * tinytrail no longer depends on any package: it reads and writes `_tinytrail.yaml` itself, and `yaml` moved from Imports to Suggests. Existing trail files are read as before. On the first run after the upgrade the file gets a two-line comment header naming the tinytrail version, and values that `yaml` had wrapped over several lines are written on one line; nothing else in the file changes (#16).
 * A trail file that can't be read now stops with a message naming the line, and the file is left untouched.

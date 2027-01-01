@@ -28,6 +28,7 @@ Suggests:
     jsonlite,
     kableExtra,
     knitr,
+    nanoparquet,
     openxlsx,
     purrr,
     readr,
