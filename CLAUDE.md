@@ -42,6 +42,9 @@ those) and nothing the code already says plainly.
   (chunk figures, cache, plot previews) and session temp files are skipped
   (`.called_by_tooling()` in `R/auto_trail.R`). Explicit `tinytrail_write()`
   calls are always recorded.
+- `ignore` is plain text by default; patterns only through stringr's `regex()`,
+  recognised by its class so that stringr stays in Suggests. `c()` drops that
+  class, so a mix needs `list()`.
 - Call-stack checks must return one value per frame: compare calls
   structurally (`identical(call[[1]], quote(source))`), never with `deparse()`,
   which returns several strings for multiline expressions (#9).
@@ -56,3 +59,6 @@ those) and nothing the code already says plainly.
 
 ## Known issues / open ideas
 - #7: `missing.count` option for `tinytrail_dict()` (enhancement, open).
+- Duplicate column names in `tinytrail_dict()` write the same YAML key twice,
+  which makes the trail unreadable until one of the lines is removed. Also in
+  0.2.0, not fixed.

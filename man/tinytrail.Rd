@@ -51,7 +51,14 @@ packages that are not installed are silently skipped.}
 file name contains any of these strings, for example \code{ignore = "_tmp_"} for
 files that are only saved temporarily. The strings are matched as plain
 text, upper and lower case matter, and folder names are not checked. Files
-passed to \code{\link[=tinytrail_write]{tinytrail_write()}} are always recorded.}
+passed to \code{\link[=tinytrail_write]{tinytrail_write()}} are always recorded.
+
+For patterns, use \code{regex()} from the stringr package, for example
+\code{ignore = stringr::regex("^test_[0-9]+")}, or
+\code{stringr::regex("draft", ignore_case = TRUE)} to ignore case. To combine
+patterns and plain text, use \code{list()} and not \code{c()}, which would turn the
+patterns into plain text:
+\code{ignore = list("_tmp_", stringr::regex("^test_[0-9]+"))}.}
 }
 \value{
 \code{name} (the script name), invisibly. Called for its side effect of

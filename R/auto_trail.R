@@ -295,10 +295,48 @@
       !startsWith(x, "|")]
 }
 
-# TRUE when the file name contains one of the strings in tinytrail(ignore = ).
+# Turns tinytrail(ignore = ) into a list of `text`, matched as plain text, and
+# `regex`, patterns for grepl(perl = TRUE). stringr's regex() marks a pattern
+# with a class and keeps its settings in an attribute, so stringr itself isn't
+# needed here. c() drops that class, so a mix has to come as a list. An invalid
+# pattern is dropped with a warning, so that it can't get in the way later.
+.ignore_patterns <- function(ignore) {
+  out <- list(text = character(0), regex = character(0))
+  for (x in if (is.list(ignore)) ignore else list(ignore)) {
+    strings <- enc2utf8(as.character(x))
+    strings <- strings[!is.na(strings) & nzchar(strings)]
+    if (!inherits(x, "stringr_regex")) {
+      out$text <- c(out$text, strings)
+      next
+    }
+    set   <- attr(x, "options")
+    flags <- c(i = "case_insensitive", m = "multiline", x = "comments", s = "dotall")
+    flags <- names(flags)[vapply(flags, \(f) isTRUE(set[[f]]), logical(1L))]
+    # (*UCP): \w and \d also match letters such as \u00e5, as they do in stringr
+    prefix <- paste0("(*UCP)", if (length(flags)) paste0("(?", paste(flags, collapse = ""), ")"))
+    for (string in strings) {
+      pattern <- paste0(prefix, string)
+      valid <- tryCatch({
+        suppressWarnings(grepl(pattern, "", perl = TRUE))
+        TRUE
+      }, error = function(e) FALSE)
+      if (valid) {
+        out$regex <- c(out$regex, pattern)
+      } else {
+        warning("tinytrail(): `ignore` has an invalid regular expression, which is skipped: ",
+                string, call. = FALSE)
+      }
+    }
+  }
+  out
+}
+
+# TRUE when the file name matches one of the entries in tinytrail(ignore = ).
 .is_ignored <- function(path) {
-  any(vapply(getOption(".tinytrail_ignore"), grepl, logical(1L),
-             x = basename(path), fixed = TRUE))
+  ignore <- getOption(".tinytrail_ignore")
+  name   <- enc2utf8(basename(path))
+  any(vapply(ignore$text, grepl, logical(1L), x = name, fixed = TRUE),
+      vapply(ignore$regex, grepl, logical(1L), x = name, perl = TRUE))
 }
 
 # Records the files that a traced function is about to save. `fn_env` is the

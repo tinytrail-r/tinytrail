@@ -197,6 +197,13 @@
 #'   text, upper and lower case matter, and folder names are not checked. Files
 #'   passed to [tinytrail_write()] are always recorded.
 #'
+#'   For patterns, use `regex()` from the stringr package, for example
+#'   `ignore = stringr::regex("^test_[0-9]+")`, or
+#'   `stringr::regex("draft", ignore_case = TRUE)` to ignore case. To combine
+#'   patterns and plain text, use `list()` and not `c()`, which would turn the
+#'   patterns into plain text:
+#'   `ignore = list("_tmp_", stringr::regex("^test_[0-9]+"))`.
+#'
 #' @returns `name` (the script name), invisibly. Called for its side effect of
 #'   creating or updating the YAML trail file in the project root.
 #' @seealso [tinytrail_write()] for files that are not recorded automatically,
@@ -269,7 +276,7 @@ tinytrail <- function(description,
   .write_registry(registry, registry_path)
 
   options(.tinytrail_current_script = name,
-          .tinytrail_ignore         = ignore[nzchar(ignore)])
+          .tinytrail_ignore         = .ignore_patterns(ignore))
 
   .runtime_starts[[name]] <- Sys.time()
 
