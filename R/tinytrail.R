@@ -380,6 +380,9 @@ tinytrail_write <- function(file) {
 #' Place at the end of a read/clean pipeline to capture column names and
 #' optionally sample values. Returns the data frame unchanged.
 #'
+#' Column names should be unique. If some are repeated, you get a warning and the
+#' repeated ones are numbered in the trail (`id`, `id.1`).
+#'
 #' Requires `tinytrail()` to have been called first in the same session.
 #'
 #' @param df A data frame.
@@ -444,12 +447,32 @@ tinytrail_dict <- function(df, df_name = NULL, sample_values = TRUE, sample_stri
     )
   }
 
+  # Two columns with the same name would be the same key twice, which makes the
+  # trail unreadable. make.unique() never picks a name that is already in use.
+  col_names <- names(df)
+  if (anyDuplicated(col_names)) {
+    repeated  <- duplicated(col_names)
+    listed    <- make.unique(as.character(col_names))
+    warning(
+      "tinytrail_dict(): '", dict_name, "' has duplicate column names: ",
+      paste0("'", unique(col_names[repeated]), "'", collapse = ", "),
+      ". The repeated ones are listed in the trail as ",
+      paste0("'", listed[repeated], "'", collapse = ", "),
+      ". Your data frame is not changed.",
+      call. = FALSE
+    )
+    col_names <- listed
+  }
+
   entry <- list(
-    columns = if (sample_values)
-      lapply(df, \(col) lapply(as.list(col[sample(length(col), min(.DICT_SAMPLE_N, length(col)))]),
-                               \(v) .truncate_sample_value(v, sample_string_length)))
-    else
-      as.list(names(df))
+    columns = if (sample_values) {
+      samples <- lapply(df, \(col) lapply(as.list(col[sample(length(col), min(.DICT_SAMPLE_N, length(col)))]),
+                                          \(v) .truncate_sample_value(v, sample_string_length)))
+      names(samples) <- col_names
+      samples
+    } else {
+      as.list(col_names)
+    }
   )
 
   registry$data_dictionary[[script_name]][[dict_name]] <- entry

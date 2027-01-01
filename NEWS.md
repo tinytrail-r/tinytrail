@@ -20,6 +20,7 @@
 * `ggsave(path = )` is now recorded with its folder.
 * Data dictionary entries for script or data frame names containing `: ` are now written as valid YAML (#16).
 * Line breaks in data dictionary values and column names are now kept. Before, a line break in a value was read back as a space, and one in a column name made the trail unreadable.
+* `tinytrail_dict()` now gives a warning when a data frame has duplicate column names, and numbers the repeated ones in the trail (`id`, `id.1`). Before, they made the trail unreadable.
 * `tinytrail_dict()` no longer stops with an error when a text or factor column has missing values.
 
 # tinytrail 0.2.0

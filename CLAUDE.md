@@ -59,6 +59,3 @@ those) and nothing the code already says plainly.
 
 ## Known issues / open ideas
 - #7: `missing.count` option for `tinytrail_dict()` (enhancement, open).
-- Duplicate column names in `tinytrail_dict()` write the same YAML key twice,
-  which makes the trail unreadable until one of the lines is removed. Also in
-  0.2.0, not fixed.

@@ -32,6 +32,9 @@ Place at the end of a read/clean pipeline to capture column names and
 optionally sample values. Returns the data frame unchanged.
 }
 \details{
+Column names should be unique. If some are repeated, you get a warning and the
+repeated ones are numbered in the trail (\code{id}, \code{id.1}).
+
 Requires \code{tinytrail()} to have been called first in the same session.
 }
 \examples{
