@@ -45,8 +45,9 @@ plainly.
   call per script is enough.
   [`tinytrail_write()`](https://tinytrail-r.github.io/tinytrail/reference/tinytrail_write.md)
   is the fallback for what isn’t recorded automatically. The list in
-  [`?tinytrail`](https://tinytrail-r.github.io/tinytrail/reference/tinytrail.md)
-  must match `.WRITE_HOOKS` in `R/auto_trail.R`.
+  [`?recorded_functions`](https://tinytrail-r.github.io/tinytrail/reference/recorded_functions.md)
+  (own page, Tomas’s choice) must match `.WRITE_HOOKS` in
+  `R/auto_trail.R`.
 
 - Recording works from that list because R has no general “file was
   saved” signal: packages write with their own compiled code, which no
@@ -62,6 +63,11 @@ plainly.
   `R/auto_trail.R`). Explicit
   [`tinytrail_write()`](https://tinytrail-r.github.io/tinytrail/reference/tinytrail_write.md)
   calls are always recorded.
+
+- `ignore` is plain text by default; patterns only through stringr’s
+  `regex()`, recognised by its class so that stringr stays in Suggests.
+  [`c()`](https://rdrr.io/r/base/c.html) drops that class, so a mix
+  needs [`list()`](https://rdrr.io/r/base/list.html).
 
 - Call-stack checks must return one value per frame: compare calls
   structurally (`identical(call[[1]], quote(source))`), never with

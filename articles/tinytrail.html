@@ -19,7 +19,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">tinytrail</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -64,9 +64,9 @@
 <p><code>tinytrail</code> is a package that — once initialized — leaves
 a ‘tiny trail’ of human- and AI-readable log-entries in a
 <code>yaml</code> that makes it effortless to keep track of small to
-medium-sized projects. The package is lightweight (hence ‘tiny’) and
-maintains a YAML trail file recording which scripts produced which
-output files.</p>
+medium-sized projects. The package is lightweight (hence ‘tiny’), has no
+dependencies and maintains a YAML trail file recording which scripts
+produced which output files.</p>
 <div class="section level2">
 <h2 id="one-line-per-script">One line per script<a class="anchor" aria-label="anchor" href="#one-line-per-script"></a>
 </h2>
@@ -88,8 +88,8 @@ normally would:</p>
 <p>Files saved with common functions such as <code><a href="https://rdrr.io/r/utils/write.table.html" class="external-link">write.csv()</a></code>,
 <code><a href="https://rdrr.io/r/base/readRDS.html" class="external-link">saveRDS()</a></code>, <code>ggsave()</code>, <code>write_csv()</code>,
 <code>write_xlsx()</code>, <code><a href="https://rdrr.io/r/grDevices/png.html" class="external-link">png()</a></code> and <code><a href="https://rdrr.io/r/grDevices/pdf.html" class="external-link">pdf()</a></code> are
-recorded automatically. See <code><a href="../reference/tinytrail.html">?tinytrail</a></code> for the full
-list.</p>
+recorded automatically. See <code><a href="../reference/recorded_functions.html">?recorded_functions</a></code> for the
+full list.</p>
 <p>Optionally, put <code><a href="../reference/tinytrail_the_end.html">tinytrail_the_end()</a></code> at the end of the
 script. It records the time between <code><a href="../reference/tinytrail.html">tinytrail()</a></code> and this
 marker as <code>script_runtime</code>, which is handy for scripts that
@@ -101,28 +101,29 @@ not be reliable.</p>
 <p>That is all you need to add. The trail file
 (<code>_tinytrail.yaml</code>) is created in the project root on the
 first run and updated on every subsequent run:</p>
-<div class="sourceCode" id="cb4"><pre class="sourceCode yaml"><code class="sourceCode yaml"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a><span class="co"># Project trail written by the R package tinytrail 0.2.0.</span></span>
+<div class="sourceCode" id="cb4"><pre class="sourceCode yaml"><code class="sourceCode yaml"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a><span class="co"># Project trail written by the R package tinytrail 0.3.0.</span></span>
 <span id="cb4-2"><a href="#cb4-2" tabindex="-1"></a><span class="co"># Learn more: https://tinytrail-r.github.io/tinytrail/</span></span>
 <span id="cb4-3"><a href="#cb4-3" tabindex="-1"></a><span class="fu">scripts</span><span class="kw">:</span></span>
 <span id="cb4-4"><a href="#cb4-4" tabindex="-1"></a><span class="at">  </span><span class="fu">01_clean.R</span><span class="kw">:</span></span>
 <span id="cb4-5"><a href="#cb4-5" tabindex="-1"></a><span class="at">    </span><span class="fu">description</span><span class="kw">:</span><span class="at"> Clean and reshape survey data</span></span>
 <span id="cb4-6"><a href="#cb4-6" tabindex="-1"></a><span class="at">    </span><span class="fu">data_source</span><span class="kw">:</span><span class="at"> Current Population Survey (BLS)</span></span>
-<span id="cb4-7"><a href="#cb4-7" tabindex="-1"></a><span class="at">    </span><span class="fu">first_run</span><span class="kw">:</span><span class="at"> </span><span class="st">'2026-01-15 09:12'</span></span>
-<span id="cb4-8"><a href="#cb4-8" tabindex="-1"></a><span class="at">    </span><span class="fu">latest_run</span><span class="kw">:</span><span class="at"> </span><span class="st">'2026-01-20 11:05'</span></span>
+<span id="cb4-7"><a href="#cb4-7" tabindex="-1"></a><span class="at">    </span><span class="fu">first_run</span><span class="kw">:</span><span class="at"> 2026-01-15 09:12</span></span>
+<span id="cb4-8"><a href="#cb4-8" tabindex="-1"></a><span class="at">    </span><span class="fu">latest_run</span><span class="kw">:</span><span class="at"> 2026-01-20 11:05</span></span>
 <span id="cb4-9"><a href="#cb4-9" tabindex="-1"></a><span class="at">    </span><span class="fu">script_runtime</span><span class="kw">:</span><span class="at"> 0.3 min</span></span>
 <span id="cb4-10"><a href="#cb4-10" tabindex="-1"></a><span class="at">    </span><span class="fu">n_outputs</span><span class="kw">:</span><span class="at"> </span><span class="dv">1</span></span>
-<span id="cb4-11"><a href="#cb4-11" tabindex="-1"></a><span class="at">    </span><span class="fu">outputs</span><span class="kw">:</span></span>
-<span id="cb4-12"><a href="#cb4-12" tabindex="-1"></a><span class="at">    </span><span class="kw">-</span><span class="at"> data/clean/survey_clean.csv</span></span>
-<span id="cb4-13"><a href="#cb4-13" tabindex="-1"></a><span class="at">  </span><span class="fu">02_model.R</span><span class="kw">:</span></span>
-<span id="cb4-14"><a href="#cb4-14" tabindex="-1"></a><span class="at">    </span><span class="fu">description</span><span class="kw">:</span><span class="at"> Fit logistic regression</span></span>
-<span id="cb4-15"><a href="#cb4-15" tabindex="-1"></a><span class="at">    </span><span class="fu">data_source</span><span class="kw">:</span><span class="at"> Cleaned survey data (01_clean.R)</span></span>
-<span id="cb4-16"><a href="#cb4-16" tabindex="-1"></a><span class="at">    </span><span class="fu">first_run</span><span class="kw">:</span><span class="at"> </span><span class="st">'2026-01-16 14:22'</span></span>
-<span id="cb4-17"><a href="#cb4-17" tabindex="-1"></a><span class="at">    </span><span class="fu">latest_run</span><span class="kw">:</span><span class="at"> </span><span class="st">'2026-01-20 11:08'</span></span>
-<span id="cb4-18"><a href="#cb4-18" tabindex="-1"></a><span class="at">    </span><span class="fu">script_runtime</span><span class="kw">:</span><span class="at"> 1.4 min</span></span>
-<span id="cb4-19"><a href="#cb4-19" tabindex="-1"></a><span class="at">    </span><span class="fu">n_outputs</span><span class="kw">:</span><span class="at"> </span><span class="dv">2</span></span>
-<span id="cb4-20"><a href="#cb4-20" tabindex="-1"></a><span class="at">    </span><span class="fu">outputs</span><span class="kw">:</span></span>
-<span id="cb4-21"><a href="#cb4-21" tabindex="-1"></a><span class="at">    </span><span class="kw">-</span><span class="at"> results/model_fit.rds</span></span>
-<span id="cb4-22"><a href="#cb4-22" tabindex="-1"></a><span class="at">    </span><span class="kw">-</span><span class="at"> results/table_coefficients.csv</span></span></code></pre></div>
+<span id="cb4-11"><a href="#cb4-11" tabindex="-1"></a><span class="at">    </span><span class="fu">outputs</span><span class="kw">:</span><span class="at"> data/clean/survey_clean.csv</span></span>
+<span id="cb4-12"><a href="#cb4-12" tabindex="-1"></a><span class="at">  </span><span class="fu">02_model.R</span><span class="kw">:</span></span>
+<span id="cb4-13"><a href="#cb4-13" tabindex="-1"></a><span class="at">    </span><span class="fu">description</span><span class="kw">:</span><span class="at"> Fit logistic regression</span></span>
+<span id="cb4-14"><a href="#cb4-14" tabindex="-1"></a><span class="at">    </span><span class="fu">data_source</span><span class="kw">:</span><span class="at"> Cleaned survey data (01_clean.R)</span></span>
+<span id="cb4-15"><a href="#cb4-15" tabindex="-1"></a><span class="at">    </span><span class="fu">first_run</span><span class="kw">:</span><span class="at"> 2026-01-16 14:22</span></span>
+<span id="cb4-16"><a href="#cb4-16" tabindex="-1"></a><span class="at">    </span><span class="fu">latest_run</span><span class="kw">:</span><span class="at"> 2026-01-20 11:08</span></span>
+<span id="cb4-17"><a href="#cb4-17" tabindex="-1"></a><span class="at">    </span><span class="fu">script_runtime</span><span class="kw">:</span><span class="at"> 1.4 min</span></span>
+<span id="cb4-18"><a href="#cb4-18" tabindex="-1"></a><span class="at">    </span><span class="fu">n_outputs</span><span class="kw">:</span><span class="at"> </span><span class="dv">2</span></span>
+<span id="cb4-19"><a href="#cb4-19" tabindex="-1"></a><span class="at">    </span><span class="fu">outputs</span><span class="kw">:</span></span>
+<span id="cb4-20"><a href="#cb4-20" tabindex="-1"></a><span class="at">    </span><span class="kw">-</span><span class="at"> results/model_fit.rds</span></span>
+<span id="cb4-21"><a href="#cb4-21" tabindex="-1"></a><span class="at">    </span><span class="kw">-</span><span class="at"> results/table_coefficients.csv</span></span></code></pre></div>
+<p>Scripts are listed by their path within the project, so a script in a
+subfolder appears as, for example, <code>survey/01_clean.R</code>.</p>
 </div>
 <div class="section level2">
 <h2 id="if-a-file-isnt-recorded-automatically">If a file isn’t recorded automatically<a class="anchor" aria-label="anchor" href="#if-a-file-isnt-recorded-automatically"></a>
@@ -169,14 +170,61 @@ after the data frame:</p>
 <div class="section level2">
 <h2 id="options">Options<a class="anchor" aria-label="anchor" href="#options"></a>
 </h2>
+<div class="section level3">
+<h3 id="leave-files-out">Leave files out<a class="anchor" aria-label="anchor" href="#leave-files-out"></a>
+</h3>
+<p>Files that are only saved for a moment, or that are not worth keeping
+track of, can be left out of the trail. Give a part of their file names
+to <code>ignore</code>:</p>
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/tinytrail.html">tinytrail</a></span><span class="op">(</span></span>
+<span>  description <span class="op">=</span> <span class="st">"Clean and reshape survey data"</span>,</span>
+<span>  ignore      <span class="op">=</span> <span class="st">"_tmp_"</span></span>
+<span><span class="op">)</span></span></code></pre></div>
+<p>Any file with <code>_tmp_</code> in its name is then left out. The
+text is matched exactly as written, upper and lower case matter, and
+folder names are not checked. Use <code>c("_tmp_", ".part")</code> for
+several.</p>
+<p>For patterns, use <code>regex()</code> from the stringr package:</p>
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/tinytrail.html">tinytrail</a></span><span class="op">(</span></span>
+<span>  description <span class="op">=</span> <span class="st">"Clean and reshape survey data"</span>,</span>
+<span>  ignore      <span class="op">=</span> <span class="fu">stringr</span><span class="fu">::</span><span class="fu"><a href="https://stringr.tidyverse.org/reference/modifiers.html" class="external-link">regex</a></span><span class="op">(</span><span class="st">"^test_[0-9]+"</span><span class="op">)</span></span>
+<span><span class="op">)</span></span></code></pre></div>
+<p>To combine plain text and patterns, put them in a
+<code><a href="https://rdrr.io/r/base/list.html" class="external-link">list()</a></code>. <code><a href="https://rdrr.io/r/base/c.html" class="external-link">c()</a></code> would turn the patterns into plain
+text:</p>
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/tinytrail.html">tinytrail</a></span><span class="op">(</span></span>
+<span>  description <span class="op">=</span> <span class="st">"Clean and reshape survey data"</span>,</span>
+<span>  ignore      <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="st">"_tmp_"</span>, <span class="fu">stringr</span><span class="fu">::</span><span class="fu"><a href="https://stringr.tidyverse.org/reference/modifiers.html" class="external-link">regex</a></span><span class="op">(</span><span class="st">"draft"</span>, ignore_case <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="op">)</span></span></code></pre></div>
+<p>Files wrapped in <code><a href="../reference/tinytrail_write.html">tinytrail_write()</a></code> are always
+recorded.</p>
+</div>
+<div class="section level3">
+<h3 id="turn-automatic-recording-off">Turn automatic recording off<a class="anchor" aria-label="anchor" href="#turn-automatic-recording-off"></a>
+</h3>
+<p>To record only the files you choose, set <code>auto = FALSE</code>
+and wrap those paths in <code><a href="../reference/tinytrail_write.html">tinytrail_write()</a></code>:</p>
+<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/tinytrail.html">tinytrail</a></span><span class="op">(</span><span class="st">"Export selected results"</span>, auto <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
+<span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/write.table.html" class="external-link">write.csv</a></span><span class="op">(</span><span class="va">survey</span>, <span class="st">"results/check.csv"</span><span class="op">)</span>                      <span class="co"># not recorded</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/write.table.html" class="external-link">write.csv</a></span><span class="op">(</span><span class="va">survey</span>, <span class="fu"><a href="../reference/tinytrail_write.html">tinytrail_write</a></span><span class="op">(</span><span class="st">"results/survey.csv"</span><span class="op">)</span><span class="op">)</span>    <span class="co"># recorded</span></span></code></pre></div>
+</div>
+<div class="section level3">
+<h3 id="pin-a-script-to-the-top">Pin a script to the top<a class="anchor" aria-label="anchor" href="#pin-a-script-to-the-top"></a>
+</h3>
 <p>Pin an important script to the top of the trail — useful for a
 <code>main.R</code> that sources other scripts:</p>
-<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/tinytrail.html">tinytrail</a></span><span class="op">(</span></span>
 <span>  description <span class="op">=</span> <span class="st">"Master data preparation"</span>,</span>
 <span>  data_source <span class="op">=</span> <span class="st">"Admin registry (Statistics Sweden)"</span>,</span>
 <span>  pin_to_top  <span class="op">=</span> <span class="cn">TRUE</span></span>
 <span><span class="op">)</span></span></code></pre></div>
+</div>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>

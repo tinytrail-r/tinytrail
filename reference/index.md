@@ -2,6 +2,8 @@
 
 ## All functions
 
+- [`recorded_functions`](https://tinytrail-r.github.io/tinytrail/reference/recorded_functions.md)
+  : Functions recorded automatically
 - [`tinytrail()`](https://tinytrail-r.github.io/tinytrail/reference/tinytrail.md)
   : Register a script in the project trail
 - [`tinytrail_dict()`](https://tinytrail-r.github.io/tinytrail/reference/tinytrail_dict.md)

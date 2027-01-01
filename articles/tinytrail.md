@@ -8,8 +8,8 @@ library(tinytrail)
 `tinytrail` is a package that — once initialized — leaves a ‘tiny trail’
 of human- and AI-readable log-entries in a `yaml` that makes it
 effortless to keep track of small to medium-sized projects. The package
-is lightweight (hence ‘tiny’) and maintains a YAML trail file recording
-which scripts produced which output files.
+is lightweight (hence ‘tiny’), has no dependencies and maintains a YAML
+trail file recording which scripts produced which output files.
 
 ## One line per script
 
@@ -40,7 +40,7 @@ Files saved with common functions such as
 [`png()`](https://rdrr.io/r/grDevices/png.html) and
 [`pdf()`](https://rdrr.io/r/grDevices/pdf.html) are recorded
 automatically. See
-[`?tinytrail`](https://tinytrail-r.github.io/tinytrail/reference/tinytrail.md)
+[`?recorded_functions`](https://tinytrail-r.github.io/tinytrail/reference/recorded_functions.md)
 for the full list.
 
 Optionally, put
@@ -62,29 +62,31 @@ created in the project root on the first run and updated on every
 subsequent run:
 
 ``` yaml
-# Project trail written by the R package tinytrail 0.2.0.
+# Project trail written by the R package tinytrail 0.3.0.
 # Learn more: https://tinytrail-r.github.io/tinytrail/
 scripts:
   01_clean.R:
     description: Clean and reshape survey data
     data_source: Current Population Survey (BLS)
-    first_run: '2026-01-15 09:12'
-    latest_run: '2026-01-20 11:05'
+    first_run: 2026-01-15 09:12
+    latest_run: 2026-01-20 11:05
     script_runtime: 0.3 min
     n_outputs: 1
-    outputs:
-    - data/clean/survey_clean.csv
+    outputs: data/clean/survey_clean.csv
   02_model.R:
     description: Fit logistic regression
     data_source: Cleaned survey data (01_clean.R)
-    first_run: '2026-01-16 14:22'
-    latest_run: '2026-01-20 11:08'
+    first_run: 2026-01-16 14:22
+    latest_run: 2026-01-20 11:08
     script_runtime: 1.4 min
     n_outputs: 2
     outputs:
     - results/model_fit.rds
     - results/table_coefficients.csv
 ```
+
+Scripts are listed by their path within the project, so a script in a
+subfolder appears as, for example, `survey/01_clean.R`.
 
 ## If a file isn’t recorded automatically
 
@@ -147,6 +149,67 @@ survey |>
 ```
 
 ## Options
+
+### Leave files out
+
+Files that are only saved for a moment, or that are not worth keeping
+track of, can be left out of the trail. Give a part of their file names
+to `ignore`:
+
+``` r
+
+tinytrail(
+  description = "Clean and reshape survey data",
+  ignore      = "_tmp_"
+)
+```
+
+Any file with `_tmp_` in its name is then left out. The text is matched
+exactly as written, upper and lower case matter, and folder names are
+not checked. Use `c("_tmp_", ".part")` for several.
+
+For patterns, use `regex()` from the stringr package:
+
+``` r
+
+tinytrail(
+  description = "Clean and reshape survey data",
+  ignore      = stringr::regex("^test_[0-9]+")
+)
+```
+
+To combine plain text and patterns, put them in a
+[`list()`](https://rdrr.io/r/base/list.html).
+[`c()`](https://rdrr.io/r/base/c.html) would turn the patterns into
+plain text:
+
+``` r
+
+tinytrail(
+  description = "Clean and reshape survey data",
+  ignore      = list("_tmp_", stringr::regex("draft", ignore_case = TRUE))
+)
+```
+
+Files wrapped in
+[`tinytrail_write()`](https://tinytrail-r.github.io/tinytrail/reference/tinytrail_write.md)
+are always recorded.
+
+### Turn automatic recording off
+
+To record only the files you choose, set `auto = FALSE` and wrap those
+paths in
+[`tinytrail_write()`](https://tinytrail-r.github.io/tinytrail/reference/tinytrail_write.md):
+
+``` r
+
+tinytrail("Export selected results", auto = FALSE)
+
+write.csv(survey, "results/check.csv")                      # not recorded
+write.csv(survey, tinytrail_write("results/survey.csv"))    # recorded
+```
+
+### Pin a script to the top
 
 Pin an important script to the top of the trail — useful for a `main.R`
 that sources other scripts:

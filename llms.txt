@@ -49,14 +49,14 @@ tinytrail_the_end()                  # optional: records script_runtime
 detects the script name and creates or updates `_tinytrail.yaml`:
 
 ``` yaml
-# Project trail written by the R package tinytrail 0.2.0.
+# Project trail written by the R package tinytrail 0.3.0.
 # Learn more: https://tinytrail-r.github.io/tinytrail/
 scripts:
   01_clean.R:
     description: Clean and summarise survey data
     data_source: Current Population Survey (BLS)
-    first_run: '2026-06-27 09:00'
-    latest_run: '2026-06-27 09:01'
+    first_run: 2026-06-27 09:00
+    latest_run: 2026-06-27 09:01
     script_runtime: 0.2 min
     n_outputs: 2
     outputs:
@@ -90,9 +90,11 @@ data_dictionary:
 
 ### If a file isn’t recorded automatically
 
-[`?tinytrail`](https://tinytrail-r.github.io/tinytrail/reference/tinytrail.md)
-lists the functions that are recorded automatically. If you save with
-another function, wrap the file path in
+See the [full list of functions that are recorded
+automatically](https://tinytrail-r.github.io/tinytrail/reference/recorded_functions.html),
+or
+[`?recorded_functions`](https://tinytrail-r.github.io/tinytrail/reference/recorded_functions.md)
+in R. If you save with another function, wrap the file path in
 [`tinytrail_write()`](https://tinytrail-r.github.io/tinytrail/reference/tinytrail_write.md).
 It records the path and returns it unchanged:
 
@@ -117,6 +119,27 @@ track yet, please [open an
 issue](https://github.com/tinytrail-r/tinytrail/issues) and name the
 package and function. I’ll see what I can do as soon as possible.
 
+### Leaving files out
+
+Some files are only saved for a moment, or are not worth keeping track
+of. Give a part of their file names to `ignore`, and they are left out
+of the trail:
+
+``` r
+
+tinytrail("Clean survey data", ignore = "_tmp_")
+```
+
+Any file with `_tmp_` in its name is then left out. The text is matched
+exactly as written. For patterns, use `regex()` from stringr:
+
+``` r
+
+ignore = "_tmp_"                                  # plain text
+ignore = stringr::regex("^test_[0-9]+")           # a pattern
+ignore = list("_tmp_", stringr::regex("^test_"))  # both: use list(), not c()
+```
+
 ### Turning automatic recording off
 
 To record only the files you choose, set `auto = FALSE` and wrap those
@@ -138,6 +161,8 @@ trails](reference/figures/trail_sketch.png)
 
 ## All functions
 
+- [`recorded_functions`](https://tinytrail-r.github.io/tinytrail/reference/recorded_functions.md)
+  : Functions recorded automatically
 - [`tinytrail()`](https://tinytrail-r.github.io/tinytrail/reference/tinytrail.md)
   : Register a script in the project trail
 - [`tinytrail_dict()`](https://tinytrail-r.github.io/tinytrail/reference/tinytrail_dict.md)

@@ -29,7 +29,8 @@ tinytrail_dict(
 
 - sample_values:
 
-  Logical. Record 5 sample values per column. Default `TRUE`.
+  Logical. Record up to 5 randomly chosen values per column. Default
+  `TRUE`.
 
 - sample_string_length:
 
@@ -41,6 +42,9 @@ tinytrail_dict(
 `df`, invisibly.
 
 ## Details
+
+Column names should be unique. If some are repeated, you get a warning
+and the repeated ones are numbered in the trail (`id`, `id.1`).
 
 Requires
 [`tinytrail()`](https://tinytrail-r.github.io/tinytrail/reference/tinytrail.md)
