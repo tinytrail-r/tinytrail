@@ -664,6 +664,17 @@ test_that("a file saved under an ignored name and renamed can be recorded", {
                    "a.parquet")
 })
 
+test_that("the help page ?recorded_functions lists every recorded function", {
+  rd <- tryCatch(tools::Rd_db("tinytrail")[["recorded_functions.Rd"]], error = function(e) NULL)
+  skip_if(is.null(rd), "installed help page not available")
+  text <- paste(unlist(rd), collapse = "")
+  fns  <- unlist(lapply(.WRITE_HOOKS, names), use.names = FALSE)
+  # S3 methods are listed by the function the user calls
+  fns  <- sub("^(print|latex|html|toLatex|writeMat)\\..*$", "\\1", fns)
+  listed <- vapply(fns, \(fn) grepl(paste0(fn, "("), text, fixed = TRUE), logical(1L))
+  expect_identical(fns[!listed], character(0))
+})
+
 # Catches a renamed argument in a package, which would otherwise silently stop
 # its files from being recorded. Older package versions may lack a function.
 test_that("every function in the list has the listed argument", {

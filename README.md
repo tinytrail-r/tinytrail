@@ -77,7 +77,7 @@ data_dictionary:
 
 ### If a file isn't recorded automatically
 
-`?tinytrail` lists the functions that are recorded automatically. If you save with another function, wrap the file path in `tinytrail_write()`. It records the path and returns it unchanged:
+See the [full list of functions that are recorded automatically](https://tinytrail-r.github.io/tinytrail/reference/recorded_functions.html), or `?recorded_functions` in R. If you save with another function, wrap the file path in `tinytrail_write()`. It records the path and returns it unchanged:
 
 ```r
 cat(notes, file = tinytrail_write("output/notes.txt"))

@@ -65,147 +65,13 @@ patterns into plain text:
 creating or updating the YAML trail file in the project root.
 }
 \description{
-Call once near the top of every script. That is all most scripts need: it
-creates or updates the script's entry in \verb{_tinytrail.yaml}, and files you
-then save with common functions such as \code{write.csv()}, \code{saveRDS()} and
-\code{ggplot2::ggsave()} are recorded automatically.
+Call \code{tinytrail()} once near the top of the script. It creates
+\verb{_tinytrail.yaml}, which records the output each script saves to your hard
+drive. Files saved with common functions such as \code{write.csv()}, \code{saveRDS()}
+and \code{ggplot2::ggsave()} are recorded automatically. For a full list, see
+\link[=recorded_functions]{Functions recorded automatically}. Any save function not
+in that list can be added using \code{extra_hooks}.
 }
-\section{Functions recorded automatically}{
-
-Base R and graphics:
-\itemize{
-\item \strong{Base R:} \code{write.csv()}, \code{write.csv2()}, \code{write.table()}, \code{saveRDS()},
-\code{save()}, \code{write()}, \code{writeLines()}, \code{dput()}, \code{dump()}, \code{sink()}
-\item \strong{Graphics devices:} \code{png()}, \code{jpeg()}, \code{tiff()}, \code{bmp()}, \code{pdf()},
-\code{cairo_pdf()}, \code{cairo_ps()}, \code{svg()}, \code{postscript()}, \code{bitmap()}
-\item \strong{ragg:} \code{agg_png()}, \code{agg_jpeg()}, \code{agg_tiff()}, \code{agg_webp()}, \code{agg_ppm()}
-\item \strong{Cairo:} \code{Cairo()}, \code{CairoPNG()}, \code{CairoJPEG()}, \code{CairoTIFF()},
-\code{CairoPDF()}, \code{CairoSVG()}, \code{CairoPS()}
-\item \strong{svglite, ggiraph, devEMF, tikzDevice:} \code{svglite()}, \code{dsvg()}, \code{emf()},
-\code{tikz()}
-\item \strong{ggplot2:} \code{ggsave()}
-\item \strong{cowplot:} \code{save_plot()}, \code{ggsave2()}
-\item \strong{gganimate:} \code{anim_save()}
-\item \strong{gifski:} \code{gifski()}, \code{save_gif()}
-\item \strong{animation:} \code{saveGIF()}, \code{saveVideo()}, \code{saveHTML()}
-\item \strong{av:} \code{av_encode_video()}, \code{av_capture_graphics()}
-\item \strong{DiagrammeR:} \code{export_graph()}
-\item \strong{rgl:} \code{writeOBJ()}, \code{writeSTL()}, \code{writePLY()}, \code{rgl.postscript()}
-\item \strong{rsvg:} \code{rsvg_png()}, \code{rsvg_webp()}, \code{rsvg_pdf()}, \code{rsvg_svg()},
-\code{rsvg_ps()}, \code{rsvg_eps()}
-\item \strong{magick:} \code{image_write()}, \code{image_write_gif()}, \code{image_write_video()}
-\item \strong{png, jpeg, tiff, webp:} \code{writePNG()}, \code{writeJPEG()}, \code{writeTIFF()},
-\code{write_webp()}
-\item \strong{ijtiff, pixmap:} \code{write_tif()}, \code{write.pnm()}
-}
-
-Data:
-\itemize{
-\item \strong{readr:} \code{write_csv()}, \code{write_csv2()}, \code{write_tsv()}, \code{write_delim()},
-\code{write_excel_csv()}, \code{write_excel_csv2()}, \code{write_rds()}, \code{write_lines()},
-\code{write_file()}
-\item \strong{vroom:} \code{vroom_write()}, \code{vroom_write_lines()}
-\item \strong{data.table:} \code{fwrite()}
-\item \strong{nanoparquet:} \code{write_parquet()}, \code{append_parquet()}
-\item \strong{arrow:} \code{write_parquet()}, \code{write_feather()}, \code{write_ipc_file()},
-\code{write_ipc_stream()}, \code{write_csv_arrow()}, and the folders written by
-\code{write_dataset()}, \code{write_csv_dataset()}, \code{write_tsv_dataset()} and
-\code{write_delim_dataset()}
-\item \strong{duckplyr:} \code{compute_parquet()}, \code{compute_csv()}
-\item \strong{feather:} \code{write_feather()}
-\item \strong{fst:} \code{write_fst()}, \code{write.fst()}
-\item \strong{qs2, qs:} \code{qs_save()}, \code{qd_save()}, \code{qsave()}
-\item \strong{haven:} \code{write_sav()}, \code{write_dta()}, \code{write_sas()}, \code{write_xpt()}
-\item \strong{foreign:} \code{write.dta()}, \code{write.dbf()}, \code{write.foreign()} (the data file),
-\code{write.arff()}
-\item \strong{readstata13:} \code{save.dta13()}
-\item \strong{SASxport:} \code{write.xport()}
-\item \strong{R.matlab, rmatio:} \code{writeMat()}, \code{write.mat()}
-\item \strong{xgboost, safetensors:} \code{xgb.save()}, \code{safe_save_file()}
-\item \strong{jsonlite:} \code{write_json()}
-\item \strong{yaml:} \code{write_yaml()}
-\item \strong{xml2:} \code{write_xml()}, \code{write_html()}
-\item \strong{ini, configr:} \code{write.ini()}, \code{write.config()}
-\item \strong{stringi:} \code{stri_write_lines()}
-\item \strong{rio:} \code{export()}
-\item \strong{ape, seqinr:} \code{write.tree()}, \code{write.nexus()}, \code{write.dna()},
-\code{write.FASTA()}, \code{write.fasta()}
-\item \strong{RNifti, tuneR:} \code{writeNifti()}, \code{writeWave()}
-\item \strong{Archives:} \code{zip()} and \code{tar()} in utils, \code{zip()} and \code{zipr()} in zip,
-\code{archive_write_files()} and \code{archive_write_dir()} in archive
-}
-
-Excel and OpenDocument:
-\itemize{
-\item \strong{writexl:} \code{write_xlsx()}
-\item \strong{openxlsx:} \code{write.xlsx()}, \code{saveWorkbook()}
-\item \strong{openxlsx2:} \code{write_xlsx()}, \code{wb_save()} (but not \code{wb$save()})
-\item \strong{xlsx:} \code{write.xlsx()}, \code{write.xlsx2()}, \code{saveWorkbook()}
-\item \strong{XLConnect:} \code{saveWorkbook()}, \code{writeWorksheetToFile()},
-\code{writeNamedRegionToFile()}
-\item \strong{WriteXLS:} \code{WriteXLS()}
-\item \strong{readODS:} \code{write_ods()}, \code{write_fods()}
-}
-
-Tables, documents and web pages:
-\itemize{
-\item \strong{tinytable:} \code{save_tt()}
-\item \strong{kableExtra:} \code{save_kable()}
-\item \strong{gt:} \code{gtsave()}
-\item \strong{xtable:} \code{print()} with \code{file}
-\item \strong{stargazer:} \code{stargazer()} with \code{out}
-\item \strong{texreg:} \code{texreg()}, \code{htmlreg()}, \code{wordreg()}, \code{screenreg()} and
-\code{plotreg()} with \code{file}
-\item \strong{Hmisc:} \code{latex()} and \code{html()} for data frames
-\item \strong{tables, tableHTML:} \code{toLatex()}, \code{toHTML()}, \code{write_tableHTML()}
-\item \strong{memisc:} \code{write_html()}, \code{write.mtable()}
-\item \strong{formatters:} \code{export_as_txt()}, \code{export_as_rtf()}
-\item \strong{reporter:} \code{write_report()}
-\item \strong{arsenal:} \code{write2word()}, \code{write2html()}, \code{write2pdf()}
-\item \strong{compareGroups:} \code{export2word()}, \code{export2pdf()}
-\item \strong{flextable:} \code{save_as_docx()}, \code{save_as_html()}, \code{save_as_pptx()},
-\code{save_as_image()}, \code{save_as_rtf()}
-\item \strong{officer:} \code{print()} with \code{target}
-\item \strong{huxtable:} \code{quick_docx()}, \code{quick_xlsx()}, \code{quick_html()}, \code{quick_pdf()},
-\code{quick_pptx()}, \code{quick_latex()}, \code{quick_rtf()}
-\item \strong{htmlwidgets, htmltools:} \code{saveWidget()}, \code{save_html()}
-\item \strong{visNetwork, networkD3:} \code{visSave()}, \code{saveNetwork()}
-\item \strong{webshot, webshot2:} \code{webshot()}
-\item \strong{pagedown:} \code{chrome_print()} with \code{output}
-\item \strong{qpdf, pdftools:} \code{pdf_combine()}, \code{pdf_subset()}, \code{pdf_compress()},
-\code{pdf_rotate_pages()}, \code{pdf_overlay_stamp()}, \code{pdf_convert()} with \code{filenames}
-\item \strong{knitr, bibtex:} \code{write_bib()}, \code{write.bib()}
-\item \strong{plotly:} \code{save_image()}
-}
-
-Maps, grids and networks:
-\itemize{
-\item \strong{sf:} \code{st_write()}, \code{write_sf()}
-\item \strong{terra:} \code{writeRaster()}, \code{writeVector()}, \code{writeCDF()}
-\item \strong{raster:} \code{writeRaster()}
-\item \strong{stars:} \code{write_stars()}
-\item \strong{tmap:} \code{tmap_save()}
-\item \strong{mapsf:} \code{mf_png()}, \code{mf_svg()}
-\item \strong{sp:} \code{write.asciigrid()}
-\item \strong{geojsonio:} \code{geojson_write()}, \code{topojson_write()}
-\item \strong{ncdf4, RNetCDF:} \code{nc_create()}, \code{create.nc()}
-\item \strong{igraph:} \code{write_graph()}
-}
-
-This also works when another package calls one of these functions for you. That
-covers, for example, \code{sjPlot::tab_model()}, \code{fixest::etable()},
-\code{pheatmap::pheatmap()}, \code{VennDiagram::venn.diagram()}, \code{r2rtf::write_rtf()},
-\code{expss::write_labelled_xlsx()} and \code{datawizard::data_write()}. A
-file that is saved under a temporary name and then renamed is listed under the
-temporary name. Use \code{ignore} to leave out the temporary name, and
-\code{\link[=tinytrail_write]{tinytrail_write()}} to record the final one.
-
-If you save with another function, add it with \code{extra_hooks} or wrap the
-file path in \code{\link[=tinytrail_write]{tinytrail_write()}}. Also use \code{\link[=tinytrail_write]{tinytrail_write()}} when you save
-through a connection such as \code{gzfile()}, because only file paths given as
-text are recorded automatically.
-}
-
 \examples{
 \donttest{
 withr::with_tempdir({
@@ -222,6 +88,7 @@ withr::with_tempdir({
 }
 }
 \seealso{
+\link[=recorded_functions]{Functions recorded automatically} for the full list,
 \code{\link[=tinytrail_write]{tinytrail_write()}} for files that are not recorded automatically,
 \code{\link[=tinytrail_dict]{tinytrail_dict()}} to capture a data dictionary,
 \code{\link[=tinytrail_the_end]{tinytrail_the_end()}} to record the total runtime.

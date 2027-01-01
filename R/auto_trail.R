@@ -2,8 +2,8 @@
 
 # Built-in write functions to intercept, by package: c(function = argument that
 # holds the output file path). The argument can also be an R expression that
-# gives the path, evaluated inside the function. Keep the list in ?tinytrail in
-# sync.
+# gives the path, evaluated inside the function. Keep the list in
+# ?recorded_functions (R/recorded_functions.R) in sync.
 # Left out on purpose:
 # - cat(), writeBin() and functions that only write to a connection: cat() is
 #   called constantly by other packages and by .write_registry() itself.

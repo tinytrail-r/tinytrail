@@ -32,7 +32,8 @@ those) and nothing the code already says plainly.
   `R/detect.R`).
 - Help texts lead with ease of use: one `tinytrail()` call per script is enough.
   `tinytrail_write()` is the fallback for what isn't recorded automatically.
-  The list in `?tinytrail` must match `.WRITE_HOOKS` in `R/auto_trail.R`.
+  The list in `?recorded_functions` (own page, Tomas's choice) must match
+  `.WRITE_HOOKS` in `R/auto_trail.R`.
 - Recording works from that list because R has no general "file was saved"
   signal: packages write with their own compiled code, which no R-level hook
   sees. Packages are hooked when they load (`setHook(packageEvent())`), so

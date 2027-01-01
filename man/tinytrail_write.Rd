@@ -21,8 +21,8 @@ up a file.
 \details{
 Use it when:
 \itemize{
-\item the save function is not in the list in \code{\link[=tinytrail]{tinytrail()}}, for example
-\code{cat()};
+\item the save function is not in the list of
+\link[=recorded_functions]{functions recorded automatically}, for example \code{cat()};
 \item you save through a connection such as \code{gzfile()};
 \item you turned automatic recording off with \code{tinytrail(auto = FALSE)}.
 }

@@ -42,7 +42,7 @@ write.csv(survey, "data/clean/survey_clean.csv")   # recorded automatically
 
 Files saved with common functions such as `write.csv()`, `saveRDS()`,
 `ggsave()`, `write_csv()`, `write_xlsx()`, `png()` and `pdf()` are recorded
-automatically. See `?tinytrail` for the full list.
+automatically. See `?recorded_functions` for the full list.
 
 Optionally, put `tinytrail_the_end()` at the end of the script. It records the
 time between `tinytrail()` and this marker as `script_runtime`, which is handy

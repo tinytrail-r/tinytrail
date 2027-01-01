@@ -2,7 +2,7 @@
 
 ## New features
 
-* `tinytrail()` now records files saved with about 180 more functions for plots, tables and data files, including nanoparquet, openxlsx2, xlsx, `rio::export()`, gt, flextable, officer, texreg, Cairo, magick, ragg, svglite, sf, terra, fst, qs2, `writeLines()` and `sink()`. See `?tinytrail` for the full list.
+* `tinytrail()` now records files saved with about 180 more functions for plots, tables and data files, including nanoparquet, openxlsx2, xlsx, `rio::export()`, gt, flextable, officer, texreg, Cairo, magick, ragg, svglite, sf, terra, fst, qs2, `writeLines()` and `sink()`. See `?recorded_functions` for the full list.
 * `tinytrail()` has a new argument `ignore`: files whose name contains one of these strings, such as `ignore = "_tmp_"`, are left out of the trail. For patterns, use stringr's `regex()`, as in `ignore = stringr::regex("^test_[0-9]+")`. Combine both with `list()`.
 * `tinytrail()` starts faster. It no longer loads the packages it can record from; each one is set up when your script loads it.
 * tinytrail no longer depends on any package: it reads and writes `_tinytrail.yaml` itself, and `yaml` moved from Imports to Suggests. Existing trail files are read as before. On the first run after the upgrade the file gets a two-line comment header naming the tinytrail version, and values that `yaml` had wrapped over several lines are written on one line; nothing else in the file changes (#16).
