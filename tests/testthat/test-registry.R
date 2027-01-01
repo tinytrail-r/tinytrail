@@ -159,6 +159,21 @@ test_that("tinytrail_dict() truncates long strings at sample_string_length", {
   expect_true(any(nchar(labels) == 18L + 3L))
 })
 
+test_that("tinytrail_dict() records missing values in text and factor columns as null", {
+  tmp <- withr::local_tempdir()
+  withr::local_dir(tmp)
+  withr::local_options(.tinytrail_current_script = NULL, .tinytrail_registry_path = NULL)
+  tinytrail("test", name = "test.R", auto = FALSE)
+
+  df <- data.frame(text = c("a", NA), fct = factor(c(NA, "b")), all_na = NA_character_)
+  expect_no_error(tinytrail_dict(df, df_name = "df"))
+
+  columns <- yaml::read_yaml("_tinytrail.yaml")$data_dictionary[["test.R"]]$df$columns
+  expect_setequal(columns$text, list("a", NULL))
+  expect_setequal(columns$fct, list("b", NULL))
+  expect_equal(columns$all_na, list(NULL, NULL))
+})
+
 test_that("tinytrail_dict() respects sample_string_length = Inf", {
   tmp <- withr::local_tempdir()
   withr::local_dir(tmp)

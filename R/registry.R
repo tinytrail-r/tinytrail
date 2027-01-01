@@ -79,7 +79,7 @@
 .truncate_sample_value <- function(v, max_chars) {
   if (!(is.character(v) || is.factor(v))) return(v)
   s <- as.character(v)
-  if (is.finite(max_chars) && nchar(s) > max_chars)
+  if (!is.na(s) && is.finite(max_chars) && nchar(s) > max_chars)
     paste0(substr(s, 1L, max_chars), "...")
   else s
 }
