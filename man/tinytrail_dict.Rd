@@ -19,7 +19,8 @@ Defaults to the variable name of \code{df} as written in the calling code
 (e.g. \code{mtcars |> tinytrail_dict()} records as \code{"mtcars"}). Override when
 the expression is not a simple name or when you need a custom label.}
 
-\item{sample_values}{Logical. Record 5 sample values per column. Default \code{TRUE}.}
+\item{sample_values}{Logical. Record up to 5 randomly chosen values per column.
+Default \code{TRUE}.}
 
 \item{sample_string_length}{Integer or \code{Inf}. Maximum characters per sample value
 before truncating with \code{"..."}. Default \code{18L}.}

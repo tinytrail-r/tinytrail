@@ -61,8 +61,9 @@ patterns into plain text:
 \code{ignore = list("_tmp_", stringr::regex("^test_[0-9]+"))}.}
 }
 \value{
-\code{name} (the script name), invisibly. Called for its side effect of
-creating or updating the YAML trail file in the project root.
+\code{name} (the script name), invisibly, or \code{NULL} if the script name
+can't be detected. Called for its side effect of creating or updating the
+YAML trail file in the project root.
 }
 \description{
 Call \code{tinytrail()} once near the top of the script. It creates

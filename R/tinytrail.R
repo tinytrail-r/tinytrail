@@ -82,8 +82,9 @@
 #'   patterns into plain text:
 #'   `ignore = list("_tmp_", stringr::regex("^test_[0-9]+"))`.
 #'
-#' @returns `name` (the script name), invisibly. Called for its side effect of
-#'   creating or updating the YAML trail file in the project root.
+#' @returns `name` (the script name), invisibly, or `NULL` if the script name
+#'   can't be detected. Called for its side effect of creating or updating the
+#'   YAML trail file in the project root.
 #' @seealso [Functions recorded automatically][recorded_functions] for the full list,
 #'   [tinytrail_write()] for files that are not recorded automatically,
 #'   [tinytrail_dict()] to capture a data dictionary,
@@ -269,7 +270,8 @@ tinytrail_write <- function(file) {
 #'   Defaults to the variable name of `df` as written in the calling code
 #'   (e.g. `mtcars |> tinytrail_dict()` records as `"mtcars"`). Override when
 #'   the expression is not a simple name or when you need a custom label.
-#' @param sample_values Logical. Record 5 sample values per column. Default `TRUE`.
+#' @param sample_values Logical. Record up to 5 randomly chosen values per column.
+#'   Default `TRUE`.
 #' @param sample_string_length Integer or `Inf`. Maximum characters per sample value
 #'   before truncating with `"..."`. Default `18L`.
 #'

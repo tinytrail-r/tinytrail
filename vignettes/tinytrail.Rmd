@@ -68,8 +68,7 @@ scripts:
     latest_run: 2026-01-20 11:05
     script_runtime: 0.3 min
     n_outputs: 1
-    outputs:
-    - data/clean/survey_clean.csv
+    outputs: data/clean/survey_clean.csv
   02_model.R:
     description: Fit logistic regression
     data_source: Cleaned survey data (01_clean.R)
