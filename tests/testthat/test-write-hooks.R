@@ -772,6 +772,86 @@ test_that("recording goes back to the calling script when the sourced script fai
   expect_identical(outputs_of("main.R"), "m.rds")
 })
 
+# Writes a report with the given lines of code in one chunk
+write_report <- function(file, code) writeLines(c("```{r}", code, "```"), file)
+
+test_that("recording goes back to the calling script when a report has been rendered", {
+  skip_if_not_installed("knitr")
+  local_empty_session()
+  writeLines(c("tinytrail::tinytrail('child')", "saveRDS(1, 'c.rds')"), "child.R")
+  write_report("report.Rmd", c(
+    "tinytrail::tinytrail('report')", "saveRDS(1, 'r1.rds')",
+    "source('child.R')", "saveRDS(1, 'r2.rds')"
+  ))
+  writeLines(c("tinytrail::tinytrail('main')", "saveRDS(1, 'm1.rds')",
+               "knitr::knit('report.Rmd', quiet = TRUE)",
+               "saveRDS(1, 'm2.rds')"), "main.R")
+  suppressMessages(source("main.R"))
+  expect_setequal(names(read_trail()$scripts),
+                  c("child.R", "main.R", "report.Rmd", "test.R"))   # test.R: local_session()
+  expect_identical(read_trail()$scripts[["main.R"]]$description, "main")
+  expect_identical(outputs_of("child.R"), "c.rds")
+  expect_identical(outputs_of("report.Rmd"), c("r1.rds", "r2.rds"))
+  expect_identical(outputs_of("main.R"), c("m1.rds", "m2.rds"))
+})
+
+test_that("a report that fails or uses auto = FALSE doesn't affect the calling script", {
+  skip_if_not_installed("knitr")
+  local_empty_session()
+  write_report("off.Rmd", c("tinytrail::tinytrail('off', auto = FALSE)", "saveRDS(1, 'off.rds')"))
+  writeLines(c("```{r, error = FALSE}", "tinytrail::tinytrail('fails')", "stop('oops')", "```"), "fails.Rmd")
+  tinytrail("main", name = "main.R")
+  suppressMessages(knitr::knit("off.Rmd", quiet = TRUE))
+  saveRDS(1, "m1.rds")
+  suppressMessages(expect_error(knitr::knit("fails.Rmd", quiet = TRUE), "oops"))
+  saveRDS(1, "m2.rds")
+  expect_identical(outputs_of("off.Rmd"), "none")
+  expect_identical(outputs_of("fails.Rmd"), "none")
+  expect_identical(outputs_of("main.R"), c("m1.rds", "m2.rds"))
+})
+
+test_that("a child document that calls tinytrail() records the rest of the report", {
+  skip_if_not_installed("knitr")
+  local_empty_session()
+  write_report("setup.Rmd", "tinytrail::tinytrail('report', name = 'report.Rmd')")
+  writeLines(c("```{r, child = 'setup.Rmd'}", "```", "```{r}", "saveRDS(1, 'r.rds')", "```"), "report.Rmd")
+  suppressMessages(knitr::knit("report.Rmd", quiet = TRUE))
+  expect_identical(outputs_of("report.Rmd"), "r.rds")
+})
+
+test_that("the recording fixes work together", {
+  skip_if_not_installed("knitr")
+  tmp <- withr::local_tempdir()
+  dir.create(file.path(tmp, "survey"))
+  dir.create(file.path(tmp, "survey_out"))
+  withr::local_dir(file.path(tmp, "survey"))
+  local_session(getwd())
+  .teardown_write_hooks()
+  options(.tinytrail_recording = NULL, .tinytrail_current_script = NULL)
+  file.create(".here")
+  outside <- paste0(.find_root(), "_out/model.rds")
+
+  writeLines(c("tinytrail::tinytrail('off', auto = FALSE)", "saveRDS(1, 'off.rds')"), "off.R")
+  write_report("report.Rmd", c(
+    "tinytrail::tinytrail('report', ignore = '_tmp_')", "source('off.R')",
+    "saveRDS(1, 'r.rds')", "saveRDS(1, 'r_tmp_.rds')"
+  ))
+  writeLines(c(
+    "tinytrail::tinytrail('main')",
+    "source('off.R')",
+    "knitr::knit('report.Rmd', quiet = TRUE)",
+    "saveRDS(1, 'm_tmp_.rds')",
+    sprintf("saveRDS(1, tinytrail::tinytrail_write('%s'))", outside),
+    "tinytrail::tinytrail_the_end()"
+  ), "main.R")
+  suppressMessages(source("main.R"))
+  expect_identical(outputs_of("off.R"), "none")
+  expect_identical(outputs_of("report.Rmd"), "r.rds")
+  expect_setequal(outputs_of("main.R"), c("m_tmp_.rds", outside))
+  expect_match(read_trail()$scripts[["main.R"]]$script_runtime, "min$")
+  expect_null(read_trail()$scripts[["report.Rmd"]]$script_runtime)
+})
+
 test_that("a script that calls tinytrail() twice is not resumed after it ends", {
   local_empty_session()
   writeLines(c("tinytrail::tinytrail('a')", "tinytrail::tinytrail('a')",

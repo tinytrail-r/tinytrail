@@ -16,11 +16,30 @@
   which(vapply(sys.calls(), is_source, logical(1)))
 }
 
+# Frame numbers of active knitr::knit() calls, which rmarkdown::render() also goes
+# through. Child documents (knit_child()) are part of their report: left out.
+.knit_frame_idx <- function() {
+  if (!isNamespaceLoaded("knitr")) return(integer(0))
+  knitr   <- asNamespace("knitr")
+  parents <- sys.parents()
+  calls_fn <- function(k, fn) k > 0L && identical(sys.function(k), fn)
+  Filter(\(k) calls_fn(k, knitr$knit) && !calls_fn(parents[k], knitr$knit_child),
+         seq_along(parents))
+}
+
+# Frame of the script or report that is running now: the innermost source() or
+# knit() call. NULL for Rscript and interactive use.
+.script_frame <- function() {
+  idx <- c(.source_frame_idx(), .knit_frame_idx())
+  if (length(idx) > 0L) sys.frame(max(idx))
+}
+
 # Path of the innermost source()d file, or NULL. With source(chdir = TRUE) a
-# relative path refers to the folder R was in before the change (`owd`).
+# relative path refers to the folder R was in before the change (`owd`). Also NULL
+# when that file is rendering a report, because then the report is the script.
 .sourced_path <- function() {
   idx <- .source_frame_idx()
-  if (length(idx) == 0L) return(NULL)
+  if (length(idx) == 0L || any(.knit_frame_idx() > max(idx))) return(NULL)
   frame <- sys.frame(idx[length(idx)])
   path  <- if (is.character(frame$ofile)) frame$ofile
             else if (is.character(frame$file)) frame$file

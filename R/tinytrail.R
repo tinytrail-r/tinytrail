@@ -156,8 +156,7 @@ tinytrail <- function(description,
 
   .runtime_starts[[name]] <- Sys.time()
 
-  source_idx <- .source_frame_idx()
-  frame  <- if (length(source_idx) > 0L) sys.frame(source_idx[length(source_idx)])
+  frame  <- .script_frame()
   caller <- getOption(".tinytrail_recording")
   # A script that calls tinytrail() twice is not its own caller
   again  <- !is.null(frame) && identical(caller$frame, frame)
@@ -166,7 +165,7 @@ tinytrail <- function(description,
     auto = auto, extra_hooks = extra_hooks, frame = frame
   ))
   if (!is.null(frame) && !again) {
-    # When source() ends, go back to what was recorded before it
+    # When source() or the rendering ends, go back to what was recorded before it
     do.call(
       on.exit,
       list(bquote(.(.resume_recording)(.(caller))), add = TRUE, after = TRUE),

@@ -389,8 +389,9 @@
   if (recording$auto) .setup_write_hooks(extra = recording$extra_hooks)
 }
 
-# Runs when a source()d script that called tinytrail() ends. `caller` is the
-# recording that was in force before it, e.g. that of a main.R; NULL if none.
+# Runs when a source()d script or rendered report that called tinytrail()
+# ends. `caller` is the recording that was in force before it, e.g. that of a
+# main.R; NULL if none.
 .resume_recording <- function(caller) {
   if (!is.null(caller)) return(.start_recording(caller))
   .teardown_write_hooks()
