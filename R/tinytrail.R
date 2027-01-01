@@ -144,7 +144,8 @@
 #' `pheatmap::pheatmap()`, `VennDiagram::venn.diagram()`, `r2rtf::write_rtf()`,
 #' `expss::write_labelled_xlsx()` and `datawizard::data_write()`. A
 #' file that is saved under a temporary name and then renamed is listed under the
-#' temporary name.
+#' temporary name. Use `ignore` to leave out the temporary name, and
+#' [tinytrail_write()] to record the final one.
 #'
 #' If you save with another function, add it with `extra_hooks` or wrap the
 #' file path in [tinytrail_write()]. Also use [tinytrail_write()] when you save
@@ -173,6 +174,11 @@
 #'   `"pkg::fn"` for a package function). `arg` is a character
 #'   vector of the corresponding file-path argument names. Functions from
 #'   packages that are not installed are silently skipped.
+#' @param ignore Character vector. Leave out automatically recorded files whose
+#'   file name contains any of these strings, for example `ignore = "_tmp_"` for
+#'   files that are only saved temporarily. The strings are matched as plain
+#'   text, upper and lower case matter, and folder names are not checked. Files
+#'   passed to [tinytrail_write()] are always recorded.
 #'
 #' @returns `name` (the script name), invisibly. Called for its side effect of
 #'   creating or updating the YAML trail file in the project root.
@@ -201,7 +207,8 @@ tinytrail <- function(description,
                       record_runtime = NULL,
                       name         = NULL,
                       auto         = TRUE,
-                      extra_hooks  = NULL) {
+                      extra_hooks  = NULL,
+                      ignore       = NULL) {
   if (!is.null(record_runtime)) {
     warning(
       "tinytrail(): `record_runtime` is deprecated and ignored. ",
@@ -241,7 +248,8 @@ tinytrail <- function(description,
   registry$scripts <- .sort_scripts(registry$scripts)
   .write_registry(registry, registry_path)
 
-  options(.tinytrail_current_script = name)
+  options(.tinytrail_current_script = name,
+          .tinytrail_ignore         = ignore[nzchar(ignore)])
 
   .runtime_starts[[name]] <- Sys.time()
 

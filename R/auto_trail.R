@@ -293,13 +293,20 @@
       !startsWith(x, "|")]
 }
 
+# TRUE when the file name contains one of the strings in tinytrail(ignore = ).
+.is_ignored <- function(path) {
+  any(vapply(getOption(".tinytrail_ignore"), grepl, logical(1L),
+             x = basename(path), fixed = TRUE))
+}
+
 # Records the files that a traced function is about to save. `fn_env` is the
 # evaluation frame of that function.
 .record_files <- function(x, fn_env) {
   files <- .file_paths(x)
   # Checked first: writeLines() is also called very often with a connection
   if (length(files) == 0L || .called_by_tooling(fn_env)) return(invisible(NULL))
-  for (file in files) if (!.is_scratch_file(file)) tinytrail_write(file)
+  for (file in files)
+    if (!.is_scratch_file(file) && !.is_ignored(file)) tinytrail_write(file)
 }
 
 # Traces a single function. Returns TRUE on success, FALSE if unavailable.

@@ -585,6 +585,37 @@ test_that("a function that this version of a package lacks is skipped", {
   expect_true(has_output("out.json"))
 })
 
+test_that("ignore leaves out files by file name", {
+  tmp <- withr::local_tempdir()
+  local_session(tmp)
+  tinytrail("test", name = "test.R", ignore = c("_tmp_", ".part"))
+  dir.create("a_tmp_folder")
+  write.csv(mtcars, "data_tmp_1.csv")
+  saveRDS(1, "model.rds.part")
+  saveRDS(1, "modelXpart.rds")              # plain text, not a pattern
+  write.csv(mtcars, "a_tmp_folder/b.csv")   # folder names don't count
+  saveRDS(1, tinytrail_write("kept_tmp_.rds"))
+  outputs <- yaml::read_yaml("_tinytrail.yaml")$scripts[["test.R"]]$outputs
+  expect_setequal(outputs, c("modelXpart.rds", "a_tmp_folder/b.csv", "kept_tmp_.rds"))
+
+  # Nothing is ignored by default, also after a call that did
+  tinytrail("test", name = "test.R")
+  write.csv(mtcars, "data_tmp_1.csv")
+  expect_true(has_output("data_tmp_1.csv"))
+})
+
+test_that("a file saved under an ignored name and renamed can be recorded", {
+  skip_if_not_installed("nanoparquet")
+  tmp <- withr::local_tempdir()
+  local_session(tmp)
+  tinytrail("test", name = "test.R", ignore = "_tmp_")
+  nanoparquet::write_parquet(mtcars, "a_tmp_.parquet")
+  file.rename("a_tmp_.parquet", "a.parquet")
+  tinytrail_write("a.parquet")
+  expect_identical(yaml::read_yaml("_tinytrail.yaml")$scripts[["test.R"]]$outputs,
+                   "a.parquet")
+})
+
 # Catches a renamed argument in a package, which would otherwise silently stop
 # its files from being recorded. Older package versions may lack a function.
 test_that("every function in the list has the listed argument", {

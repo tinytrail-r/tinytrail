@@ -11,7 +11,8 @@ tinytrail(
   record_runtime = NULL,
   name = NULL,
   auto = TRUE,
-  extra_hooks = NULL
+  extra_hooks = NULL,
+  ignore = NULL
 )
 }
 \arguments{
@@ -43,6 +44,12 @@ function, which must be defined before \code{tinytrail()} is called, or
 \code{"pkg::fn"} for a package function). \code{arg} is a character
 vector of the corresponding file-path argument names. Functions from
 packages that are not installed are silently skipped.}
+
+\item{ignore}{Character vector. Leave out automatically recorded files whose
+file name contains any of these strings, for example \code{ignore = "_tmp_"} for
+files that are only saved temporarily. The strings are matched as plain
+text, upper and lower case matter, and folder names are not checked. Files
+passed to \code{\link[=tinytrail_write]{tinytrail_write()}} are always recorded.}
 }
 \value{
 \code{name} (the script name), invisibly. Called for its side effect of
@@ -181,7 +188,8 @@ covers, for example, \code{sjPlot::tab_model()}, \code{fixest::etable()},
 \code{pheatmap::pheatmap()}, \code{VennDiagram::venn.diagram()}, \code{r2rtf::write_rtf()},
 \code{expss::write_labelled_xlsx()} and \code{datawizard::data_write()}. A
 file that is saved under a temporary name and then renamed is listed under the
-temporary name.
+temporary name. Use \code{ignore} to leave out the temporary name, and
+\code{\link[=tinytrail_write]{tinytrail_write()}} to record the final one.
 
 If you save with another function, add it with \code{extra_hooks} or wrap the
 file path in \code{\link[=tinytrail_write]{tinytrail_write()}}. Also use \code{\link[=tinytrail_write]{tinytrail_write()}} when you save
