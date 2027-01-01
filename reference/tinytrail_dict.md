@@ -49,9 +49,7 @@ to have been called first in the same session.
 ## See also
 
 [`tinytrail()`](https://tinytrail-r.github.io/tinytrail/reference/tinytrail.md)
-to initialise the trail,
-[`tinytrail_write()`](https://tinytrail-r.github.io/tinytrail/reference/tinytrail_write.md)
-to record output paths explicitly.
+to initialise the trail.
 
 ## Examples
 

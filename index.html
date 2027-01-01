@@ -10,8 +10,8 @@
 <script src="deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
 <script src="deps/headroom-0.11.0/headroom.min.js"></script><script src="deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="deps/search-1.0.0/fuse.min.js"></script><script src="deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="pkgdown.js"></script><meta property="og:title" content="Lightweight Auto-Updating Project Tracker and Data Dictionary">
-<meta name="description" content="Once initialized, the package leaves a tiny trail of human- and AI-readable text that makes it effortless to keep track of small to medium-sized projects. The package is lightweight (hence tiny) and maintains a YAML trail file recording which scripts produced which output files. Call tinytrail() once at the top of each script to record metadata, wrap any save call with tinytrail_write() to log the output path, and optionally use tinytrail_dict() to capture a data dictionary for each input data frame.">
-<meta property="og:description" content="Once initialized, the package leaves a tiny trail of human- and AI-readable text that makes it effortless to keep track of small to medium-sized projects. The package is lightweight (hence tiny) and maintains a YAML trail file recording which scripts produced which output files. Call tinytrail() once at the top of each script to record metadata, wrap any save call with tinytrail_write() to log the output path, and optionally use tinytrail_dict() to capture a data dictionary for each input data frame.">
+<meta name="description" content="Once initialized, the package leaves a tiny trail of human- and AI-readable text that makes it effortless to keep track of small to medium-sized projects. The package is lightweight (hence tiny) and maintains a YAML trail file recording which scripts produced which output files. Call tinytrail() once at the top of each script: files saved with common functions such as write.csv(), saveRDS() and ggsave() are then recorded automatically. Optionally, use tinytrail_dict() to capture a data dictionary for each input data frame.">
+<meta property="og:description" content="Once initialized, the package leaves a tiny trail of human- and AI-readable text that makes it effortless to keep track of small to medium-sized projects. The package is lightweight (hence tiny) and maintains a YAML trail file recording which scripts produced which output files. Call tinytrail() once at the top of each script: files saved with common functions such as write.csv(), saveRDS() and ggsave() are then recorded automatically. Optionally, use tinytrail_dict() to capture a data dictionary for each input data frame.">
 </head>
 <body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
@@ -63,7 +63,7 @@
 <div class="section level2">
 <h2 id="usage">Usage<a class="anchor" aria-label="anchor" href="#usage"></a>
 </h2>
-<p>Call <code><a href="reference/tinytrail.html">tinytrail()</a></code> once near the top of each script. Common write functions are intercepted automatically:</p>
+<p>Call <code><a href="reference/tinytrail.html">tinytrail()</a></code> once near the top of each script. That’s it: files you save with common functions are recorded automatically.</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/tinytrail-r/tinytrail" class="external-link">tinytrail</a></span><span class="op">)</span></span>
 <span></span>
@@ -74,9 +74,9 @@
 <span></span>
 <span><span class="va">dat</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/utils/read.table.html" class="external-link">read.csv</a></span><span class="op">(</span><span class="st">"data/raw/survey.csv"</span><span class="op">)</span></span>
 <span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/utils/write.table.html" class="external-link">write.csv</a></span><span class="op">(</span><span class="va">dat</span>, <span class="st">"output/clean.csv"</span><span class="op">)</span>   <span class="co"># auto-tracked</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/write.table.html" class="external-link">write.csv</a></span><span class="op">(</span><span class="va">dat</span>, <span class="st">"output/clean.csv"</span><span class="op">)</span>   <span class="co"># recorded automatically</span></span>
 <span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/grDevices/png.html" class="external-link">png</a></span><span class="op">(</span><span class="st">"output/age_dist.png"</span><span class="op">)</span>           <span class="co"># auto-tracked</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/grDevices/png.html" class="external-link">png</a></span><span class="op">(</span><span class="st">"output/age_dist.png"</span><span class="op">)</span>           <span class="co"># recorded automatically</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/hist.html" class="external-link">hist</a></span><span class="op">(</span><span class="va">dat</span><span class="op">$</span><span class="va">age</span>, main <span class="op">=</span> <span class="st">"Age distribution"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/grDevices/dev.html" class="external-link">dev.off</a></span><span class="op">(</span><span class="op">)</span></span>
 <span></span>
@@ -104,34 +104,32 @@
 <span id="cb5-2"><a href="#cb5-2" tabindex="-1"></a><span class="at">  </span><span class="fu">01_clean.R</span><span class="kw">:</span></span>
 <span id="cb5-3"><a href="#cb5-3" tabindex="-1"></a><span class="at">    </span><span class="fu">dat</span><span class="kw">:</span></span>
 <span id="cb5-4"><a href="#cb5-4" tabindex="-1"></a><span class="at">      </span><span class="fu">columns</span><span class="kw">:</span></span>
-<span id="cb5-5"><a href="#cb5-5" tabindex="-1"></a><span class="at">        </span><span class="fu">id</span><span class="kw">:</span><span class="at"> </span><span class="kw">[</span><span class="dv">1</span><span class="kw">,</span><span class="at"> </span><span class="dv">2</span><span class="kw">,</span><span class="at"> </span><span class="dv">3</span><span class="kw">,</span><span class="at"> </span><span class="dv">4</span><span class="kw">,</span><span class="at"> </span><span class="dv">5</span><span class="kw">]</span></span>
-<span id="cb5-6"><a href="#cb5-6" tabindex="-1"></a><span class="at">        </span><span class="fu">age</span><span class="kw">:</span><span class="at"> </span><span class="kw">[</span><span class="dv">34</span><span class="kw">,</span><span class="at"> </span><span class="dv">52</span><span class="kw">,</span><span class="at"> </span><span class="dv">28</span><span class="kw">,</span><span class="at"> </span><span class="dv">41</span><span class="kw">,</span><span class="at"> </span><span class="dv">37</span><span class="kw">]</span></span>
-<span id="cb5-7"><a href="#cb5-7" tabindex="-1"></a><span class="at">        </span><span class="fu">response</span><span class="kw">:</span><span class="at"> </span><span class="kw">[</span><span class="st">'yes'</span><span class="kw">,</span><span class="at"> </span><span class="st">'no'</span><span class="kw">,</span><span class="at"> </span><span class="st">'yes'</span><span class="kw">,</span><span class="at"> </span><span class="st">'yes'</span><span class="kw">,</span><span class="at"> </span><span class="st">'no'</span><span class="kw">]</span></span></code></pre></div>
+<span id="cb5-5"><a href="#cb5-5" tabindex="-1"></a><span class="at">        </span><span class="fu">'id'</span><span class="kw">:</span><span class="at"> </span><span class="kw">[</span><span class="dv">1</span><span class="kw">,</span><span class="at"> </span><span class="dv">2</span><span class="kw">,</span><span class="at"> </span><span class="dv">3</span><span class="kw">,</span><span class="at"> </span><span class="dv">4</span><span class="kw">,</span><span class="at"> </span><span class="dv">5</span><span class="kw">]</span></span>
+<span id="cb5-6"><a href="#cb5-6" tabindex="-1"></a><span class="at">        </span><span class="fu">'age'</span><span class="kw">:</span><span class="at"> </span><span class="kw">[</span><span class="dv">34</span><span class="kw">,</span><span class="at"> </span><span class="dv">52</span><span class="kw">,</span><span class="at"> </span><span class="dv">28</span><span class="kw">,</span><span class="at"> </span><span class="dv">41</span><span class="kw">,</span><span class="at"> </span><span class="dv">37</span><span class="kw">]</span></span>
+<span id="cb5-7"><a href="#cb5-7" tabindex="-1"></a><span class="at">        </span><span class="fu">'response'</span><span class="kw">:</span><span class="at"> </span><span class="kw">[</span><span class="st">'yes'</span><span class="kw">,</span><span class="at"> </span><span class="st">'no'</span><span class="kw">,</span><span class="at"> </span><span class="st">'yes'</span><span class="kw">,</span><span class="at"> </span><span class="st">'yes'</span><span class="kw">,</span><span class="at"> </span><span class="st">'no'</span><span class="kw">]</span></span></code></pre></div>
 <div class="section level3">
-<h3 id="tinytrail-is-flexible">tinytrail is flexible<a class="anchor" aria-label="anchor" href="#tinytrail-is-flexible"></a>
+<h3 id="if-a-file-isnt-recorded-automatically">If a file isn’t recorded automatically<a class="anchor" aria-label="anchor" href="#if-a-file-isnt-recorded-automatically"></a>
 </h3>
-<p>For write functions not in the built-in list, pass a <code>list</code> to <code>extra_hooks</code> with the function names and their file-path arguments:</p>
+<p><code><a href="reference/tinytrail.html">?tinytrail</a></code> lists the functions that are recorded automatically. If you save with another function, wrap the file path in <code><a href="reference/tinytrail_write.html">tinytrail_write()</a></code>. It records the path and returns it unchanged:</p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/writeLines.html" class="external-link">writeLines</a></span><span class="op">(</span><span class="va">notes</span>, <span class="fu"><a href="reference/tinytrail_write.html">tinytrail_write</a></span><span class="op">(</span><span class="st">"output/notes.txt"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<p>If you use the same function often, add it once with <code>extra_hooks</code> instead, giving the function and the name of its file path argument:</p>
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="reference/tinytrail.html">tinytrail</a></span><span class="op">(</span></span>
 <span>  description <span class="op">=</span> <span class="st">"Export results"</span>,</span>
-<span>  extra_hooks <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
-<span>    fn  <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"readr::write_csv"</span>, <span class="st">"ggplot2::ggsave"</span><span class="op">)</span>,</span>
-<span>    arg <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"file"</span>,             <span class="st">"filename"</span><span class="op">)</span></span>
-<span>  <span class="op">)</span></span>
+<span>  extra_hooks <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>fn <span class="op">=</span> <span class="st">"qs2::qs_save"</span>, arg <span class="op">=</span> <span class="st">"file"</span><span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
-<p><em>(These two functions are already captured automatically — they’re shown here for illustration only.)</em></p>
 <p>If you use a package whose save or write functions tinytrail doesn’t track yet, please <a href="https://github.com/tinytrail-r/tinytrail/issues" class="external-link">open an issue</a> and name the package and function. I’ll see what I can do as soon as possible.</p>
 </div>
 <div class="section level3">
-<h3 id="manual-tracking-with-auto--false">Manual tracking with <code>auto = FALSE</code>
-<a class="anchor" aria-label="anchor" href="#manual-tracking-with-auto--false"></a>
+<h3 id="turning-automatic-recording-off">Turning automatic recording off<a class="anchor" aria-label="anchor" href="#turning-automatic-recording-off"></a>
 </h3>
-<p>To track only specific outputs, set <code>auto = FALSE</code> and use <code><a href="reference/tinytrail_write.html">tinytrail_write()</a></code> explicitly. It returns its argument invisibly, so it drops inline into any save call:</p>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<p>To record only the files you choose, set <code>auto = FALSE</code> and wrap those paths in <code><a href="reference/tinytrail_write.html">tinytrail_write()</a></code>:</p>
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="reference/tinytrail.html">tinytrail</a></span><span class="op">(</span><span class="st">"Export selected results"</span>, auto <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
 <span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/utils/write.table.html" class="external-link">write.csv</a></span><span class="op">(</span><span class="va">dat</span>, <span class="fu"><a href="reference/tinytrail_write.html">tinytrail_write</a></span><span class="op">(</span><span class="st">"output/clean.csv"</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/readRDS.html" class="external-link">saveRDS</a></span><span class="op">(</span><span class="va">model</span>, <span class="fu"><a href="reference/tinytrail_write.html">tinytrail_write</a></span><span class="op">(</span><span class="fu">here</span><span class="fu">::</span><span class="fu">here</span><span class="op">(</span><span class="st">"output/model.rds"</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/write.table.html" class="external-link">write.csv</a></span><span class="op">(</span><span class="va">dat</span>, <span class="st">"output/check.csv"</span><span class="op">)</span>                     <span class="co"># not recorded</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/write.table.html" class="external-link">write.csv</a></span><span class="op">(</span><span class="va">dat</span>, <span class="fu"><a href="reference/tinytrail_write.html">tinytrail_write</a></span><span class="op">(</span><span class="st">"output/clean.csv"</span><span class="op">)</span><span class="op">)</span>    <span class="co"># recorded</span></span></code></pre></div>
 <p><img src="reference/figures/trail_sketch.png" width="100%" alt="A pencil sketch of an alpine landscape with winding trails"></p>
 </div>
 </div>

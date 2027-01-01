@@ -1,8 +1,12 @@
 # Register a script in the project trail
 
-Call once near the top of every script. Creates or updates an entry in
-`_tinytrail.yaml` and sets the script name so that outputs can be
-recorded.
+Call once near the top of every script. That is all most scripts need:
+it creates or updates the script's entry in `_tinytrail.yaml`, and files
+you then save with common functions such as
+[`write.csv()`](https://rdrr.io/r/utils/write.table.html),
+[`saveRDS()`](https://rdrr.io/r/base/readRDS.html) and
+[`ggplot2::ggsave()`](https://ggplot2.tidyverse.org/reference/ggsave.html)
+are recorded automatically.
 
 ## Usage
 
@@ -59,33 +63,70 @@ tinytrail(
 
   A `list` with elements `fn` and `arg` specifying additional write
   functions to intercept when `auto = TRUE`. `fn` is a character vector
-  of function names (`"my_save"` for a script-level function, or
-  `"pkg::fn"` for a package function). `arg` is a character vector of
-  the corresponding file-path argument names. Functions from packages
-  that are not installed are silently skipped.
+  of function names (`"my_save"` for a script-level function, which must
+  be defined before `tinytrail()` is called, or `"pkg::fn"` for a
+  package function). `arg` is a character vector of the corresponding
+  file-path argument names. Functions from packages that are not
+  installed are silently skipped.
 
 ## Value
 
 `name` (the script name), invisibly. Called for its side effect of
 creating or updating the YAML trail file in the project root.
 
-## Details
+## Functions recorded automatically
 
-By default (`auto = TRUE`) common write functions (`write.csv`,
-`saveRDS`,
-[`readr::write_csv`](https://readr.tidyverse.org/reference/write_delim.html),
-[`ggplot2::ggsave`](https://ggplot2.tidyverse.org/reference/ggsave.html),
-etc.) are hooked automatically so their output file paths are captured
-without any
+- **Base R:** [`write.csv()`](https://rdrr.io/r/utils/write.table.html),
+  [`write.csv2()`](https://rdrr.io/r/utils/write.table.html),
+  [`write.table()`](https://rdrr.io/r/utils/write.table.html),
+  [`saveRDS()`](https://rdrr.io/r/base/readRDS.html),
+  [`save()`](https://rdrr.io/r/base/save.html)
+
+- **Graphics devices:** [`png()`](https://rdrr.io/r/grDevices/png.html),
+  [`jpeg()`](https://rdrr.io/r/grDevices/png.html),
+  [`tiff()`](https://rdrr.io/r/grDevices/png.html),
+  [`bmp()`](https://rdrr.io/r/grDevices/png.html),
+  [`pdf()`](https://rdrr.io/r/grDevices/pdf.html),
+  [`cairo_pdf()`](https://rdrr.io/r/grDevices/cairo.html),
+  [`svg()`](https://rdrr.io/r/grDevices/cairo.html),
+  [`postscript()`](https://rdrr.io/r/grDevices/postscript.html)
+
+- **ggplot2:** `ggsave()`
+
+- **readr:** `write_csv()`, `write_tsv()`, `write_delim()`,
+  `write_rds()`
+
+- **data.table:** `fwrite()`
+
+- **writexl:** `write_xlsx()`
+
+- **openxlsx:** `saveWorkbook()`
+
+- **haven:** `write_sav()`, `write_dta()`, `write_sas()`
+
+- **arrow:** `write_parquet()`, `write_feather()`
+
+- **jsonlite:** `write_json()`
+
+- **yaml:** `write_yaml()`
+
+- **tinytable:** `save_tt()`
+
+- **kableExtra:** `save_kable()`
+
+If you save with another function, add it with `extra_hooks` or wrap the
+file path in
+[`tinytrail_write()`](https://tinytrail-r.github.io/tinytrail/reference/tinytrail_write.md).
+Also use
 [`tinytrail_write()`](https://tinytrail-r.github.io/tinytrail/reference/tinytrail_write.md)
-wrapper. Set `auto = FALSE` to use explicit
-[`tinytrail_write()`](https://tinytrail-r.github.io/tinytrail/reference/tinytrail_write.md)
-calls instead.
+when you save through a connection such as
+[`gzfile()`](https://rdrr.io/r/base/connections.html), because only file
+paths given as text are recorded automatically.
 
 ## See also
 
 [`tinytrail_write()`](https://tinytrail-r.github.io/tinytrail/reference/tinytrail_write.md)
-to record output paths explicitly,
+for files that are not recorded automatically,
 [`tinytrail_dict()`](https://tinytrail-r.github.io/tinytrail/reference/tinytrail_dict.md)
 to capture a data dictionary,
 [`tinytrail_the_end()`](https://tinytrail-r.github.io/tinytrail/reference/tinytrail_the_end.md)
@@ -106,7 +147,7 @@ withr::with_tempdir({
   write.csv(mtcars, "clean.csv")
   png("age_dist.png"); hist(mtcars$mpg, main = "MPG"); dev.off()
 })
-#> agg_record_18bf2c75498e 
-#>                       2 
+#> agg_record_19addb984fa 
+#>                      2 
 # }
 ```
