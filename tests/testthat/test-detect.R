@@ -9,7 +9,7 @@ local_clean_options <- function(envir = parent.frame()) {
 }
 
 recorded_outputs <- function(script) {
-  reg <- yaml::read_yaml("_tinytrail.yaml")
+  reg <- read_trail()
   unlist(reg$scripts[[script]]$outputs)
 }
 
@@ -97,7 +97,7 @@ test_that("a Quarto-style render records report.qmd, not report.rmarkdown", {
 
   suppressMessages(knitr::knit("report.rmarkdown", output = "report.md", quiet = TRUE))
 
-  reg <- yaml::read_yaml("_tinytrail.yaml")
+  reg <- read_trail()
   expect_true("report.qmd" %in% names(reg$scripts))
   expect_false("report.rmarkdown" %in% names(reg$scripts))
 })
@@ -114,7 +114,7 @@ test_that("rendering a plain .R script records script.R, not script.spin.Rmd", {
 
   suppressMessages(rmarkdown::render("spun.R", output_format = "md_document", quiet = TRUE))
 
-  reg <- yaml::read_yaml("_tinytrail.yaml")
+  reg <- read_trail()
   expect_true("spun.R" %in% names(reg$scripts))
   expect_false("spun.spin.Rmd" %in% names(reg$scripts))
 })
@@ -142,7 +142,7 @@ test_that("same-named scripts in different folders get separate entries", {
   source("a/clean.R")
   source(normalizePath("b/clean.R"))
 
-  reg <- yaml::read_yaml("_tinytrail.yaml")
+  reg <- read_trail()
   expect_named(reg$scripts, c("a/clean.R", "b/clean.R"))
   expect_equal(reg$scripts[["a/clean.R"]]$description, "script in a")
   expect_equal(reg$scripts[["a/clean.R"]]$outputs, "a.csv")
@@ -151,14 +151,14 @@ test_that("same-named scripts in different folders get separate entries", {
   expect_named(reg$data_dictionary, c("a/clean.R", "b/clean.R"))
 
   source("a/clean.R")
-  expect_length(yaml::read_yaml("_tinytrail.yaml")$scripts, 2L)
+  expect_length(read_trail()$scripts, 2L)
 })
 
 test_that("source(chdir = TRUE) and running from a subfolder give the same name", {
   local_project()
   source("a/clean.R", chdir = TRUE)
   withr::with_dir("b", source("clean.R"))
-  expect_named(yaml::read_yaml("_tinytrail.yaml")$scripts, c("a/clean.R", "b/clean.R"))
+  expect_named(read_trail()$scripts, c("a/clean.R", "b/clean.R"))
 })
 
 test_that("rendered documents are named by their path in the project", {
@@ -170,7 +170,7 @@ test_that("rendered documents are named by their path in the project", {
   withr::with_dir("a", suppressMessages(
     knitr::knit("report.rmarkdown", output = "report.md", quiet = TRUE)
   ))
-  expect_named(yaml::read_yaml("_tinytrail.yaml")$scripts, "a/report.qmd")
+  expect_named(read_trail()$scripts, "a/report.qmd")
 })
 
 test_that(".relative_script_name() falls back to the file name outside the root", {
@@ -184,7 +184,7 @@ test_that(".relative_script_name() falls back to the file name outside the root"
 })
 
 old_trail <- function() {
-  yaml::write_yaml(list(
+  .write_registry(list(
     scripts = list(clean.R = list(description = "old", first_run = "2020-01-01 10:00",
                                   latest_run = "2020-01-02 10:00", outputs = "old.csv")),
     data_dictionary = list(clean.R = list(dat = list(columns = list("x"))))
@@ -195,13 +195,13 @@ test_that("a script in a subfolder takes over its old entry once", {
   local_project()
   old_trail()
   source("a/clean.R")
-  reg <- yaml::read_yaml("_tinytrail.yaml")
+  reg <- read_trail()
   expect_named(reg$scripts, "a/clean.R")
   expect_named(reg$data_dictionary, "a/clean.R")
   expect_equal(reg$scripts[["a/clean.R"]]$first_run, "2020-01-01 10:00")
 
   source("b/clean.R")
-  reg <- yaml::read_yaml("_tinytrail.yaml")
+  reg <- read_trail()
   expect_named(reg$scripts, c("a/clean.R", "b/clean.R"))
   expect_false(reg$scripts[["b/clean.R"]]$first_run == "2020-01-01 10:00")
 })
@@ -210,12 +210,12 @@ test_that("the old entry is kept for a root script and for an explicit name", {
   local_project()
   old_trail()
   tinytrail("explicit", name = "a/clean.R", auto = FALSE)
-  expect_true("clean.R" %in% names(yaml::read_yaml("_tinytrail.yaml")$scripts))
+  expect_true("clean.R" %in% names(read_trail()$scripts))
 
   old_trail()
   file.create("clean.R")
   source("a/clean.R")
-  reg <- yaml::read_yaml("_tinytrail.yaml")
+  reg <- read_trail()
   expect_setequal(names(reg$scripts), c("clean.R", "a/clean.R"))
   expect_equal(reg$scripts[["clean.R"]]$first_run, "2020-01-01 10:00")
 })
@@ -226,6 +226,6 @@ test_that("folder names that need quoting keep the trail readable", {
   file.copy("a/clean.R", "[old] #1/clean.R")
   source("[old] #1/clean.R")
   source("b/clean.R")
-  reg <- yaml::read_yaml("_tinytrail.yaml")
+  reg <- read_trail()
   expect_setequal(names(reg$data_dictionary), c("[old] #1/clean.R", "b/clean.R"))
 })

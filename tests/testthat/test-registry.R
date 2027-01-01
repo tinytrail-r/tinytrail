@@ -3,7 +3,7 @@ test_that("tinytrail_write() writes warning to YAML without tinytrail()", {
   withr::local_dir(tmp)
   withr::local_options(.tinytrail_current_script = NULL, .tinytrail_registry_path = NULL)
   tinytrail_write("some/file.png")
-  reg <- yaml::read_yaml("_tinytrail.yaml")
+  reg <- read_trail()
   expect_true(any(vapply(reg$scripts, \(s) grepl("tinytrail()", s$warning %||% "", fixed = TRUE), logical(1))))
 })
 
@@ -38,7 +38,7 @@ test_that("tinytrail_write() registers path and returns it", {
 
   expect_equal(result, path)
 
-  reg <- yaml::read_yaml("_tinytrail.yaml")
+  reg <- read_trail()
   expect_true(any(grepl("output.png", unlist(reg$scripts[["test.R"]]$outputs))))
 })
 
@@ -47,7 +47,7 @@ test_that("tinytrail_dict() writes warning to YAML without tinytrail()", {
   withr::local_dir(tmp)
   withr::local_options(.tinytrail_current_script = NULL, .tinytrail_registry_path = NULL)
   tinytrail_dict(data.frame(x = 1))
-  reg <- yaml::read_yaml("_tinytrail.yaml")
+  reg <- read_trail()
   expect_true(any(vapply(reg$scripts, \(s) grepl("tinytrail()", s$warning %||% "", fixed = TRUE), logical(1))))
 })
 
@@ -72,7 +72,7 @@ test_that("tinytrail_dict() records columns and sample values in data_dictionary
 
   expect_identical(result, df)
 
-  reg <- yaml::read_yaml("_tinytrail.yaml")
+  reg <- read_trail()
   entry <- reg$data_dictionary[["test.R"]][["my_data"]]
   expect_length(entry$columns$mpg, 5L)
   expect_length(entry$columns$cyl, 5L)
@@ -94,7 +94,7 @@ test_that("tinytrail_dict() auto-names entry from df variable name", {
   df1 |> tinytrail_dict()
   df2 |> tinytrail_dict()
 
-  reg <- yaml::read_yaml("_tinytrail.yaml")
+  reg <- read_trail()
   expect_true(!is.null(reg$data_dictionary[["test.R"]][["df1"]]))
   expect_true(!is.null(reg$data_dictionary[["test.R"]][["df2"]]))
 })
@@ -114,7 +114,7 @@ test_that("tinytrail_dict() warns and overwrites on duplicate df name", {
   dat |> tinytrail_dict()
   expect_warning(dat |> tinytrail_dict(), "Rename the data frame")
 
-  reg <- yaml::read_yaml("_tinytrail.yaml")
+  reg <- read_trail()
   entries <- names(reg$data_dictionary[["test.R"]])
   expect_equal(entries, "dat")
 })
@@ -133,7 +133,7 @@ test_that("tinytrail_dict() omits sample values when sample_values = FALSE", {
   df <- data.frame(x = 1:3, y = letters[1:3])
   df |> tinytrail_dict(sample_values = FALSE)
 
-  reg <- yaml::read_yaml("_tinytrail.yaml")
+  reg <- read_trail()
   entry <- reg$data_dictionary[["test.R"]][["df"]]
   expect_equal(unlist(entry$columns), c("x", "y"))
 })
@@ -152,11 +152,26 @@ test_that("tinytrail_dict() truncates long strings at sample_string_length", {
   df <- data.frame(label = c("short", "this is a very long string indeed"), x = 1:2)
   df |> tinytrail_dict(sample_string_length = 18L)
 
-  reg <- yaml::read_yaml("_tinytrail.yaml")
+  reg <- read_trail()
   labels <- unlist(reg$data_dictionary[["test.R"]][["df"]]$columns$label)
   expect_true("short" %in% labels)
   expect_true("this is a very lon..." %in% labels)
   expect_true(any(nchar(labels) == 18L + 3L))
+})
+
+test_that("tinytrail_dict() records missing values in text and factor columns as null", {
+  tmp <- withr::local_tempdir()
+  withr::local_dir(tmp)
+  withr::local_options(.tinytrail_current_script = NULL, .tinytrail_registry_path = NULL)
+  tinytrail("test", name = "test.R", auto = FALSE)
+
+  df <- data.frame(text = c("a", NA), fct = factor(c(NA, "b")), all_na = NA_character_)
+  expect_no_error(tinytrail_dict(df, df_name = "df"))
+
+  columns <- read_trail()$data_dictionary[["test.R"]]$df$columns
+  expect_setequal(columns$text, list("a", NULL))
+  expect_setequal(columns$fct, list("b", NULL))
+  expect_equal(columns$all_na, list(NULL, NULL))
 })
 
 test_that("tinytrail_dict() respects sample_string_length = Inf", {
@@ -174,7 +189,7 @@ test_that("tinytrail_dict() respects sample_string_length = Inf", {
   df <- data.frame(label = long)
   df |> tinytrail_dict(sample_string_length = Inf)
 
-  reg <- yaml::read_yaml("_tinytrail.yaml")
+  reg <- read_trail()
   val <- reg$data_dictionary[["test.R"]][["df"]]$columns$label[[1]]
   expect_equal(nchar(val), 100L)
 })
@@ -193,7 +208,7 @@ test_that("n_outputs is correct after lapply over multiple outputs", {
   paths <- file.path(tmp, paste0("plot_", 1:3, ".png"))
   lapply(paths, tinytrail_write)
 
-  reg <- yaml::read_yaml("_tinytrail.yaml")
+  reg <- read_trail()
   expect_equal(reg$scripts[["test.R"]]$n_outputs, 3L)
   expect_length(reg$scripts[["test.R"]]$outputs, 3L)
 })
@@ -213,7 +228,7 @@ test_that("n_outputs is correct after purrr::map over multiple outputs", {
   paths <- file.path(tmp, paste0("plot_", 1:3, ".png"))
   purrr::map(paths, tinytrail_write)
 
-  reg <- yaml::read_yaml("_tinytrail.yaml")
+  reg <- read_trail()
   expect_equal(reg$scripts[["test.R"]]$n_outputs, 3L)
   expect_length(reg$scripts[["test.R"]]$outputs, 3L)
 })
@@ -237,7 +252,7 @@ test_that("all three functions work together without source() (simple_main scena
   out <- file.path(tmp, "mtcars_simple.rds")
   tinytrail_write(out)
 
-  reg <- yaml::read_yaml("_tinytrail.yaml")
+  reg <- read_trail()
 
   expect_equal(reg$scripts[["simple_main.R"]]$n_outputs, 1L)
   expect_length(reg$data_dictionary[["simple_main.R"]][["mtcars"]]$columns$mpg, 5L)

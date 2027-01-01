@@ -13,11 +13,24 @@ tinytrail_write(file)
 \code{file}, invisibly.
 }
 \description{
-Wraps the file path argument of any save call. Registers the path under the
-current script's trail entry and returns the path unchanged, so it can be
-dropped inline into any save function.
+Most scripts don't need this function: \code{\link[=tinytrail]{tinytrail()}} already records files
+saved with common functions such as \code{write.csv()}, \code{saveRDS()} and
+\code{ggplot2::ggsave()}. Use \code{tinytrail_write()} when the default doesn't pick
+up a file.
 }
 \details{
+Use it when:
+\itemize{
+\item the save function is not in the list in \code{\link[=tinytrail]{tinytrail()}}, for example
+\code{writeLines()};
+\item you save through a connection such as \code{gzfile()};
+\item you turned automatic recording off with \code{tinytrail(auto = FALSE)}.
+}
+
+Wrap it around the file path. It records the path and returns it unchanged,
+so it fits inside any save call. Wrapping a file that is also recorded
+automatically does no harm: it is listed once.
+
 Requires \code{tinytrail()} to have been called first in the same session.
 }
 \examples{
@@ -25,9 +38,9 @@ Requires \code{tinytrail()} to have been called first in the same session.
 withr::with_tempdir({
   writeLines("Package: testproject\nVersion: 0.1.0", "DESCRIPTION")
 
-  tinytrail("Process raw data", name = "analysis.R", auto = FALSE)
-  write.csv(mtcars, tinytrail_write("clean.csv"))
-  saveRDS(lm(mpg ~ wt, mtcars), tinytrail_write("model.rds"))
+  tinytrail("Process raw data", name = "analysis.R")
+  write.csv(mtcars, "clean.csv")  # recorded automatically
+  writeLines("Some notes", tinytrail_write("notes.txt"))
 })
 }
 }

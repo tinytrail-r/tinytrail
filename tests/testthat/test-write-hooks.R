@@ -23,7 +23,7 @@ local_session <- function(tmp, envir = parent.frame()) {
 }
 
 has_output <- function(filename) {
-  reg <- yaml::read_yaml("_tinytrail.yaml")
+  reg <- read_trail()
   any(grepl(filename, unlist(reg$scripts[["test.R"]]$outputs), fixed = TRUE))
 }
 
@@ -306,6 +306,7 @@ test_that("save_tt hook captures path", {
 # ---------------------------------------------------------------------------
 
 test_that("write_yaml hook captures path", {
+  skip_if_not_installed("yaml")
   tmp <- withr::local_tempdir()
   local_session(tmp)
   yaml::write_yaml(list(a = 1, b = 2), "out.yaml")
@@ -422,7 +423,7 @@ test_that("files written by knitr itself are not recorded, chunk writes are", {
   ), "report.Rmd")
   suppressMessages(knitr::knit("report.Rmd", quiet = TRUE, envir = new.env()))
 
-  outputs <- unlist(yaml::read_yaml("_tinytrail.yaml")$scripts[["test.R"]]$outputs)
+  outputs <- unlist(read_trail()$scripts[["test.R"]]$outputs)
   expect_true(has_output("chunk.csv"))
   expect_true(has_output("chunk_plot.png"))
   expect_false(any(grepl("figure/", outputs, fixed = TRUE)))  # chunk figures

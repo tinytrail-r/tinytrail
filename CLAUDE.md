@@ -12,8 +12,8 @@ those) and nothing the code already says plainly.
 - Pure R package, no compiled code. Keep it that way: Tomas installs PR
   branches without Rtools, from the GitHub `archive/refs/heads/<branch>.tar.gz`
   link.
-- CRAN package: keep `R CMD check` clean and keep dependencies light (only
-  `yaml` in Imports).
+- CRAN package: keep `R CMD check` clean. No Imports at all (#16); `::`
+  calls to stats/utils in `R/` would need Imports, so use base R.
 
 ## Design decisions
 - Runtime: `tinytrail()` notes the start time and `tinytrail_the_end()`, placed
@@ -30,6 +30,9 @@ those) and nothing the code already says plainly.
   file the user wrote (`report.qmd`, `script.R`), so that a render and an
   interactive run share one trail entry (`.knitr_source_name()` in
   `R/detect.R`).
+- Help texts lead with ease of use: one `tinytrail()` call per script is enough.
+  `tinytrail_write()` is the fallback for what isn't recorded automatically.
+  The list in `?tinytrail` must match `.WRITE_HOOKS` in `R/auto_trail.R`.
 - Automatic output recording only records files saved by the user's own code.
   Writes from RStudio internals and from knitr/rmarkdown/evaluate/quarto
   (chunk figures, cache, plot previews) and session temp files are skipped
@@ -38,6 +41,14 @@ those) and nothing the code already says plainly.
 - Call-stack checks must return one value per frame: compare calls
   structurally (`identical(call[[1]], quote(source))`), never with `deparse()`,
   which returns several strings for multiline expressions (#9).
+
+- Trail file I/O is our own YAML code (`R/yaml.R`), not the yaml package
+  (#16). The writer copies `yaml::as.yaml()` layout and quoting but never
+  wraps lines; the reader must keep reading files written by yaml (wrapped
+  lines, `|` blocks) and give `identical()` results to `yaml::read_yaml()`.
+  Tests use yaml as the oracle (`read_trail()` in `helper-trail.R`). A file
+  that can't be parsed must error, never be overwritten. The version header
+  is a YAML comment, not a key, so it never appears in the data.
 
 ## Known issues / open ideas
 - #7: `missing.count` option for `tinytrail_dict()` (enhancement, open).

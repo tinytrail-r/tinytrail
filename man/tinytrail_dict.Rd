@@ -45,6 +45,5 @@ withr::with_tempdir({
 }
 }
 \seealso{
-\code{\link[=tinytrail]{tinytrail()}} to initialise the trail, \code{\link[=tinytrail_write]{tinytrail_write()}} to
-record output paths explicitly.
+\code{\link[=tinytrail]{tinytrail()}} to initialise the trail.
 }

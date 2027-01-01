@@ -1,6 +1,12 @@
 # tinytrail (development version)
 
 * Scripts with the same file name in different folders now get separate trail entries. Entries are named by the script's path within the project (`survey/clean.R`) instead of the file name only (`clean.R`), so they no longer overwrite each other. Scripts in the project root keep their plain name. The first time a script in a subfolder runs after the update, it takes over its old entry and keeps its `first_run` date.
+* tinytrail no longer depends on any package: it reads and writes `_tinytrail.yaml` itself, and `yaml` moved from Imports to Suggests. Existing trail files are read as before. On the first run after the upgrade the file gets a two-line comment header naming the tinytrail version, and values that `yaml` had wrapped over several lines are written on one line; nothing else in the file changes (#16).
+* A trail file that can't be read now stops with a message naming the line, and the file is left untouched.
+* A trail written by a newer tinytrail gives a message suggesting an update.
+* Data dictionary entries for script or data frame names containing `: ` are now written as valid YAML (#16).
+* Line breaks in data dictionary values and column names are now kept. Before, a line break in a value was read back as a space, and one in a column name made the trail unreadable.
+* `tinytrail_dict()` no longer stops with an error when a text or factor column has missing values.
 
 # tinytrail 0.2.0
 
