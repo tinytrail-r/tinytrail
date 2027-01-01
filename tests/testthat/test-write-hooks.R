@@ -605,6 +605,53 @@ test_that("ignore leaves out files by file name", {
   expect_true(has_output("data_tmp_1.csv"))
 })
 
+test_that("ignore accepts stringr's regex(), alone or in a list with plain text", {
+  skip_if_not_installed("stringr")
+  tmp <- withr::local_tempdir()
+  local_session(tmp)
+  save_all <- function() {
+    for (f in c("test_12.rds", "my_test_1.rds", "DRAFT.rds", "a_tmp_.rds", "b.rds"))
+      saveRDS(1, f)
+    read_trail()$scripts[["test.R"]]$outputs
+  }
+
+  tinytrail("test", name = "test.R", ignore = stringr::regex("^test_[0-9]+"))
+  expect_setequal(save_all(), c("my_test_1.rds", "DRAFT.rds", "a_tmp_.rds", "b.rds"))
+
+  tinytrail("test", name = "test.R", ignore = stringr::regex(c("^test_", "^b[.]")))
+  expect_setequal(save_all(), c("my_test_1.rds", "DRAFT.rds", "a_tmp_.rds"))
+
+  tinytrail("test", name = "test.R", ignore = list(
+    "_tmp_", "^b",   # plain text, so "^b" matches nothing here
+    stringr::regex("^test_\\d+"), stringr::regex("draft", ignore_case = TRUE)
+  ))
+  expect_setequal(save_all(), c("my_test_1.rds", "b.rds"))
+})
+
+test_that("an invalid regex() in ignore warns, and files are still saved and recorded", {
+  skip_if_not_installed("stringr")
+  tmp <- withr::local_tempdir()
+  local_session(tmp)
+  expect_warning(
+    tinytrail("test", name = "test.R",
+              ignore = list(stringr::regex("(oops"), "_tmp_")),
+    "invalid regular expression.*\\(oops"
+  )
+  expect_silent(saveRDS(1, "(oops.rds"))
+  saveRDS(1, "a_tmp_.rds")
+  expect_true(file.exists("(oops.rds"))
+  expect_identical(read_trail()$scripts[["test.R"]]$outputs, "(oops.rds")
+})
+
+test_that("regex() in ignore matches letters outside ASCII like stringr does", {
+  skip_if_not_installed("stringr")
+  skip_if_not(l10n_info()[["UTF-8"]])
+  local_session(withr::local_tempdir())
+  tinytrail("test", name = "test.R", ignore = stringr::regex("^\\w+[.]rds$"))
+  expect_true(.is_ignored("\u00e5r.rds"))
+  expect_false(.is_ignored("a b.rds"))
+})
+
 test_that("a file saved under an ignored name and renamed can be recorded", {
   skip_if_not_installed("nanoparquet")
   tmp <- withr::local_tempdir()
@@ -615,6 +662,17 @@ test_that("a file saved under an ignored name and renamed can be recorded", {
   tinytrail_write("a.parquet")
   expect_identical(read_trail()$scripts[["test.R"]]$outputs,
                    "a.parquet")
+})
+
+test_that("the help page ?recorded_functions lists every recorded function", {
+  rd <- tryCatch(tools::Rd_db("tinytrail")[["recorded_functions.Rd"]], error = function(e) NULL)
+  skip_if(is.null(rd), "installed help page not available")
+  text <- paste(unlist(rd), collapse = "")
+  fns  <- unlist(lapply(.WRITE_HOOKS, names), use.names = FALSE)
+  # S3 methods are listed by the function the user calls
+  fns  <- sub("^(print|latex|html|toLatex|writeMat)\\..*$", "\\1", fns)
+  listed <- vapply(fns, \(fn) grepl(paste0(fn, "("), text, fixed = TRUE), logical(1L))
+  expect_identical(fns[!listed], character(0))
 })
 
 # Catches a renamed argument in a package, which would otherwise silently stop

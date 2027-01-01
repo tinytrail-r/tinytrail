@@ -119,6 +119,28 @@ test_that("tinytrail_dict() warns and overwrites on duplicate df name", {
   expect_equal(entries, "dat")
 })
 
+test_that("tinytrail_dict() warns about duplicate column names and keeps the trail readable", {
+  tmp <- withr::local_tempdir()
+  withr::local_dir(tmp)
+  withr::local_options(.tinytrail_current_script = NULL, .tinytrail_registry_path = NULL)
+  file.create(".here")
+  tinytrail("test", name = "test.R", auto = FALSE)
+  # A real id.1 comes after the duplicates and must keep its name
+  df <- data.frame(id = 1, id = 2, id.1 = 3, x = 4, check.names = FALSE)
+
+  expect_warning(out <- tinytrail_dict(df), "duplicate column names: 'id'.*'id.2'")
+  expect_identical(out, df)
+  expect_identical(read_trail()$data_dictionary[["test.R"]]$df$columns,
+                   list(id = 1L, id.2 = 2L, id.1 = 3L, x = 4L))
+
+  expect_warning(tinytrail_dict(df, "names_only", sample_values = FALSE), "duplicate column names")
+  expect_identical(read_trail()$data_dictionary[["test.R"]]$names_only$columns,
+                   c("id", "id.2", "id.1", "x"))
+
+  # The next script in the project still runs
+  expect_no_error(tinytrail("test", name = "next.R", auto = FALSE))
+})
+
 test_that("tinytrail_dict() omits sample values when sample_values = FALSE", {
   tmp <- withr::local_tempdir()
   withr::local_dir(tmp)

@@ -1,23 +1,22 @@
 Package: tinytrail
 Title: Lightweight Auto-Updating Project Tracker and Data Dictionary
-Version: 0.2.0
+Version: 0.3.0
 Authors@R:
     person("Tomas", "Reivinger", , "tomas.reivinger@gmail.com", role = c("aut", "cre", "cph"))
 Description: Once initialized, the package leaves a 'tiny trail' of human- and AI-readable
     text that makes it effortless to keep track of small to medium-sized
-    projects. The package is lightweight (hence 'tiny') and maintains a YAML
-    trail file recording which scripts produced which output files. Call
-    tinytrail() once at the top of each script: files saved with common
-    functions such as write.csv(), saveRDS() and ggsave() are then recorded
-    automatically. Optionally, use tinytrail_dict() to capture a data
-    dictionary for each input data frame.
+    projects. The package is lightweight (hence 'tiny'), has no dependencies
+    and maintains a YAML trail file recording which scripts produced which
+    output files. Call tinytrail() once at the top of each script: files
+    saved with common functions such as write.csv(), saveRDS() and ggsave()
+    are then recorded automatically. Optionally, use tinytrail_dict() to
+    capture a data dictionary for each input data frame.
 License: MIT + file LICENSE
 Depends:
     R (>= 4.1.0)
 Encoding: UTF-8
 Language: en-US
 Roxygen: list(markdown = TRUE)
-RoxygenNote: 8.0.0
 URL: https://github.com/tinytrail-r/tinytrail, https://tinytrail-r.github.io/tinytrail/
 BugReports: https://github.com/tinytrail-r/tinytrail/issues
 Suggests:
@@ -34,6 +33,7 @@ Suggests:
     readr,
     rmarkdown,
     rstudioapi,
+    stringr,
     testthat (>= 3.0.0),
     tinytable,
     withr,
@@ -41,3 +41,4 @@ Suggests:
     yaml
 VignetteBuilder: knitr
 Config/testthat/edition: 3
+Config/roxygen2/version: 8.1.2

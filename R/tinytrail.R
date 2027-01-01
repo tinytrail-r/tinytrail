@@ -38,134 +38,12 @@
 
 #' Register a script in the project trail
 #'
-#' Call once near the top of every script. That is all most scripts need: it
-#' creates or updates the script's entry in `_tinytrail.yaml`, and files you
-#' then save with common functions such as `write.csv()`, `saveRDS()` and
-#' `ggplot2::ggsave()` are recorded automatically.
-#'
-#' @section Functions recorded automatically:
-#' Base R and graphics:
-#' * **Base R:** `write.csv()`, `write.csv2()`, `write.table()`, `saveRDS()`,
-#'   `save()`, `write()`, `writeLines()`, `dput()`, `dump()`, `sink()`
-#' * **Graphics devices:** `png()`, `jpeg()`, `tiff()`, `bmp()`, `pdf()`,
-#'   `cairo_pdf()`, `cairo_ps()`, `svg()`, `postscript()`, `bitmap()`
-#' * **ragg:** `agg_png()`, `agg_jpeg()`, `agg_tiff()`, `agg_webp()`, `agg_ppm()`
-#' * **Cairo:** `Cairo()`, `CairoPNG()`, `CairoJPEG()`, `CairoTIFF()`,
-#'   `CairoPDF()`, `CairoSVG()`, `CairoPS()`
-#' * **svglite, ggiraph, devEMF, tikzDevice:** `svglite()`, `dsvg()`, `emf()`,
-#'   `tikz()`
-#' * **ggplot2:** `ggsave()`
-#' * **cowplot:** `save_plot()`, `ggsave2()`
-#' * **gganimate:** `anim_save()`
-#' * **gifski:** `gifski()`, `save_gif()`
-#' * **animation:** `saveGIF()`, `saveVideo()`, `saveHTML()`
-#' * **av:** `av_encode_video()`, `av_capture_graphics()`
-#' * **DiagrammeR:** `export_graph()`
-#' * **rgl:** `writeOBJ()`, `writeSTL()`, `writePLY()`, `rgl.postscript()`
-#' * **rsvg:** `rsvg_png()`, `rsvg_webp()`, `rsvg_pdf()`, `rsvg_svg()`,
-#'   `rsvg_ps()`, `rsvg_eps()`
-#' * **magick:** `image_write()`, `image_write_gif()`, `image_write_video()`
-#' * **png, jpeg, tiff, webp:** `writePNG()`, `writeJPEG()`, `writeTIFF()`,
-#'   `write_webp()`
-#' * **ijtiff, pixmap:** `write_tif()`, `write.pnm()`
-#'
-#' Data:
-#' * **readr:** `write_csv()`, `write_csv2()`, `write_tsv()`, `write_delim()`,
-#'   `write_excel_csv()`, `write_excel_csv2()`, `write_rds()`, `write_lines()`,
-#'   `write_file()`
-#' * **vroom:** `vroom_write()`, `vroom_write_lines()`
-#' * **data.table:** `fwrite()`
-#' * **nanoparquet:** `write_parquet()`, `append_parquet()`
-#' * **arrow:** `write_parquet()`, `write_feather()`, `write_ipc_file()`,
-#'   `write_ipc_stream()`, `write_csv_arrow()`, and the folders written by
-#'   `write_dataset()`, `write_csv_dataset()`, `write_tsv_dataset()` and
-#'   `write_delim_dataset()`
-#' * **duckplyr:** `compute_parquet()`, `compute_csv()`
-#' * **feather:** `write_feather()`
-#' * **fst:** `write_fst()`, `write.fst()`
-#' * **qs2, qs:** `qs_save()`, `qd_save()`, `qsave()`
-#' * **haven:** `write_sav()`, `write_dta()`, `write_sas()`, `write_xpt()`
-#' * **foreign:** `write.dta()`, `write.dbf()`, `write.foreign()` (the data file),
-#'   `write.arff()`
-#' * **readstata13:** `save.dta13()`
-#' * **SASxport:** `write.xport()`
-#' * **R.matlab, rmatio:** `writeMat()`, `write.mat()`
-#' * **xgboost, safetensors:** `xgb.save()`, `safe_save_file()`
-#' * **jsonlite:** `write_json()`
-#' * **yaml:** `write_yaml()`
-#' * **xml2:** `write_xml()`, `write_html()`
-#' * **ini, configr:** `write.ini()`, `write.config()`
-#' * **stringi:** `stri_write_lines()`
-#' * **rio:** `export()`
-#' * **ape, seqinr:** `write.tree()`, `write.nexus()`, `write.dna()`,
-#'   `write.FASTA()`, `write.fasta()`
-#' * **RNifti, tuneR:** `writeNifti()`, `writeWave()`
-#' * **Archives:** `zip()` and `tar()` in utils, `zip()` and `zipr()` in zip,
-#'   `archive_write_files()` and `archive_write_dir()` in archive
-#'
-#' Excel and OpenDocument:
-#' * **writexl:** `write_xlsx()`
-#' * **openxlsx:** `write.xlsx()`, `saveWorkbook()`
-#' * **openxlsx2:** `write_xlsx()`, `wb_save()` (but not `wb$save()`)
-#' * **xlsx:** `write.xlsx()`, `write.xlsx2()`, `saveWorkbook()`
-#' * **XLConnect:** `saveWorkbook()`, `writeWorksheetToFile()`,
-#'   `writeNamedRegionToFile()`
-#' * **WriteXLS:** `WriteXLS()`
-#' * **readODS:** `write_ods()`, `write_fods()`
-#'
-#' Tables, documents and web pages:
-#' * **tinytable:** `save_tt()`
-#' * **kableExtra:** `save_kable()`
-#' * **gt:** `gtsave()`
-#' * **xtable:** `print()` with `file`
-#' * **stargazer:** `stargazer()` with `out`
-#' * **texreg:** `texreg()`, `htmlreg()`, `wordreg()`, `screenreg()` and
-#'   `plotreg()` with `file`
-#' * **Hmisc:** `latex()` and `html()` for data frames
-#' * **tables, tableHTML:** `toLatex()`, `toHTML()`, `write_tableHTML()`
-#' * **memisc:** `write_html()`, `write.mtable()`
-#' * **formatters:** `export_as_txt()`, `export_as_rtf()`
-#' * **reporter:** `write_report()`
-#' * **arsenal:** `write2word()`, `write2html()`, `write2pdf()`
-#' * **compareGroups:** `export2word()`, `export2pdf()`
-#' * **flextable:** `save_as_docx()`, `save_as_html()`, `save_as_pptx()`,
-#'   `save_as_image()`, `save_as_rtf()`
-#' * **officer:** `print()` with `target`
-#' * **huxtable:** `quick_docx()`, `quick_xlsx()`, `quick_html()`, `quick_pdf()`,
-#'   `quick_pptx()`, `quick_latex()`, `quick_rtf()`
-#' * **htmlwidgets, htmltools:** `saveWidget()`, `save_html()`
-#' * **visNetwork, networkD3:** `visSave()`, `saveNetwork()`
-#' * **webshot, webshot2:** `webshot()`
-#' * **pagedown:** `chrome_print()` with `output`
-#' * **qpdf, pdftools:** `pdf_combine()`, `pdf_subset()`, `pdf_compress()`,
-#'   `pdf_rotate_pages()`, `pdf_overlay_stamp()`, `pdf_convert()` with `filenames`
-#' * **knitr, bibtex:** `write_bib()`, `write.bib()`
-#' * **plotly:** `save_image()`
-#'
-#' Maps, grids and networks:
-#' * **sf:** `st_write()`, `write_sf()`
-#' * **terra:** `writeRaster()`, `writeVector()`, `writeCDF()`
-#' * **raster:** `writeRaster()`
-#' * **stars:** `write_stars()`
-#' * **tmap:** `tmap_save()`
-#' * **mapsf:** `mf_png()`, `mf_svg()`
-#' * **sp:** `write.asciigrid()`
-#' * **geojsonio:** `geojson_write()`, `topojson_write()`
-#' * **ncdf4, RNetCDF:** `nc_create()`, `create.nc()`
-#' * **igraph:** `write_graph()`
-#'
-#' This also works when another package calls one of these functions for you. That
-#' covers, for example, `sjPlot::tab_model()`, `fixest::etable()`,
-#' `pheatmap::pheatmap()`, `VennDiagram::venn.diagram()`, `r2rtf::write_rtf()`,
-#' `expss::write_labelled_xlsx()` and `datawizard::data_write()`. A
-#' file that is saved under a temporary name and then renamed is listed under the
-#' temporary name. Use `ignore` to leave out the temporary name, and
-#' [tinytrail_write()] to record the final one.
-#'
-#' If you save with another function, add it with `extra_hooks` or wrap the
-#' file path in [tinytrail_write()]. Also use [tinytrail_write()] when you save
-#' through a connection such as `gzfile()`, because only file paths given as
-#' text are recorded automatically.
+#' Call `tinytrail()` once near the top of the script. It creates
+#' `_tinytrail.yaml`, which records the output each script saves to your hard
+#' drive. Files saved with common functions such as `write.csv()`, `saveRDS()`
+#' and `ggplot2::ggsave()` are recorded automatically. For a full list, see
+#' [Functions recorded automatically][recorded_functions]. Any save function not
+#' in that list can be added using `extra_hooks`.
 #'
 #' @param description Character. Description of what the script does.
 #' @param data_source Character. Optional. Enter the sources of data used in
@@ -197,9 +75,18 @@
 #'   text, upper and lower case matter, and folder names are not checked. Files
 #'   passed to [tinytrail_write()] are always recorded.
 #'
-#' @returns `name` (the script name), invisibly. Called for its side effect of
-#'   creating or updating the YAML trail file in the project root.
-#' @seealso [tinytrail_write()] for files that are not recorded automatically,
+#'   For patterns, use `regex()` from the stringr package, for example
+#'   `ignore = stringr::regex("^test_[0-9]+")`, or
+#'   `stringr::regex("draft", ignore_case = TRUE)` to ignore case. To combine
+#'   patterns and plain text, use `list()` and not `c()`, which would turn the
+#'   patterns into plain text:
+#'   `ignore = list("_tmp_", stringr::regex("^test_[0-9]+"))`.
+#'
+#' @returns `name` (the script name), invisibly, or `NULL` if the script name
+#'   can't be detected. Called for its side effect of creating or updating the
+#'   YAML trail file in the project root.
+#' @seealso [Functions recorded automatically][recorded_functions] for the full list,
+#'   [tinytrail_write()] for files that are not recorded automatically,
 #'   [tinytrail_dict()] to capture a data dictionary,
 #'   [tinytrail_the_end()] to record the total runtime.
 #' @export
@@ -269,7 +156,7 @@ tinytrail <- function(description,
   .write_registry(registry, registry_path)
 
   options(.tinytrail_current_script = name,
-          .tinytrail_ignore         = ignore[nzchar(ignore)])
+          .tinytrail_ignore         = .ignore_patterns(ignore))
 
   .runtime_starts[[name]] <- Sys.time()
 
@@ -298,8 +185,8 @@ tinytrail <- function(description,
 #' up a file.
 #'
 #' Use it when:
-#' * the save function is not in the list in [tinytrail()], for example
-#'   `cat()`;
+#' * the save function is not in the list of
+#'   [functions recorded automatically][recorded_functions], for example `cat()`;
 #' * you save through a connection such as `gzfile()`;
 #' * you turned automatic recording off with `tinytrail(auto = FALSE)`.
 #'
@@ -373,6 +260,9 @@ tinytrail_write <- function(file) {
 #' Place at the end of a read/clean pipeline to capture column names and
 #' optionally sample values. Returns the data frame unchanged.
 #'
+#' Column names should be unique. If some are repeated, you get a warning and the
+#' repeated ones are numbered in the trail (`id`, `id.1`).
+#'
 #' Requires `tinytrail()` to have been called first in the same session.
 #'
 #' @param df A data frame.
@@ -380,7 +270,8 @@ tinytrail_write <- function(file) {
 #'   Defaults to the variable name of `df` as written in the calling code
 #'   (e.g. `mtcars |> tinytrail_dict()` records as `"mtcars"`). Override when
 #'   the expression is not a simple name or when you need a custom label.
-#' @param sample_values Logical. Record 5 sample values per column. Default `TRUE`.
+#' @param sample_values Logical. Record up to 5 randomly chosen values per column.
+#'   Default `TRUE`.
 #' @param sample_string_length Integer or `Inf`. Maximum characters per sample value
 #'   before truncating with `"..."`. Default `18L`.
 #'
@@ -437,12 +328,32 @@ tinytrail_dict <- function(df, df_name = NULL, sample_values = TRUE, sample_stri
     )
   }
 
+  # Two columns with the same name would be the same key twice, which makes the
+  # trail unreadable. make.unique() never picks a name that is already in use.
+  col_names <- names(df)
+  if (anyDuplicated(col_names)) {
+    repeated  <- duplicated(col_names)
+    listed    <- make.unique(as.character(col_names))
+    warning(
+      "tinytrail_dict(): '", dict_name, "' has duplicate column names: ",
+      paste0("'", unique(col_names[repeated]), "'", collapse = ", "),
+      ". The repeated ones are listed in the trail as ",
+      paste0("'", listed[repeated], "'", collapse = ", "),
+      ". Your data frame is not changed.",
+      call. = FALSE
+    )
+    col_names <- listed
+  }
+
   entry <- list(
-    columns = if (sample_values)
-      lapply(df, \(col) lapply(as.list(col[sample(length(col), min(.DICT_SAMPLE_N, length(col)))]),
-                               \(v) .truncate_sample_value(v, sample_string_length)))
-    else
-      as.list(names(df))
+    columns = if (sample_values) {
+      samples <- lapply(df, \(col) lapply(as.list(col[sample(length(col), min(.DICT_SAMPLE_N, length(col)))]),
+                                          \(v) .truncate_sample_value(v, sample_string_length)))
+      names(samples) <- col_names
+      samples
+    } else {
+      as.list(col_names)
+    }
   )
 
   registry$data_dictionary[[script_name]][[dict_name]] <- entry

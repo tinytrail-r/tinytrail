@@ -32,7 +32,8 @@ those) and nothing the code already says plainly.
   `R/detect.R`).
 - Help texts lead with ease of use: one `tinytrail()` call per script is enough.
   `tinytrail_write()` is the fallback for what isn't recorded automatically.
-  The list in `?tinytrail` must match `.WRITE_HOOKS` in `R/auto_trail.R`.
+  The list in `?recorded_functions` (own page, Tomas's choice) must match
+  `.WRITE_HOOKS` in `R/auto_trail.R`.
 - Recording works from that list because R has no general "file was saved"
   signal: packages write with their own compiled code, which no R-level hook
   sees. Packages are hooked when they load (`setHook(packageEvent())`), so
@@ -42,6 +43,9 @@ those) and nothing the code already says plainly.
   (chunk figures, cache, plot previews) and session temp files are skipped
   (`.called_by_tooling()` in `R/auto_trail.R`). Explicit `tinytrail_write()`
   calls are always recorded.
+- `ignore` is plain text by default; patterns only through stringr's `regex()`,
+  recognised by its class so that stringr stays in Suggests. `c()` drops that
+  class, so a mix needs `list()`.
 - Call-stack checks must return one value per frame: compare calls
   structurally (`identical(call[[1]], quote(source))`), never with `deparse()`,
   which returns several strings for multiline expressions (#9).
