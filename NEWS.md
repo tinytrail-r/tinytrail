@@ -1,4 +1,4 @@
-# tinytrail 0.2.1
+# tinytrail 0.3.0
 
 ## New features
 

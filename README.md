@@ -39,7 +39,7 @@ tinytrail_the_end()                  # optional: records script_runtime
 `tinytrail()` detects the script name and creates or updates `_tinytrail.yaml`:
 
 ```yaml
-# Project trail written by the R package tinytrail 0.2.1.
+# Project trail written by the R package tinytrail 0.3.0.
 # Learn more: https://tinytrail-r.github.io/tinytrail/
 scripts:
   01_clean.R:

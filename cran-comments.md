@@ -1,6 +1,6 @@
 ## Update
 
-This is an update from 0.2.0 to 0.2.1. The package no longer imports any other
+This is an update from 0.2.0 to 0.3.0. The package no longer imports any other
 package, and `tinytrail()` records files saved with many more functions and has
 a new argument `ignore` (see NEWS.md).
 
@@ -21,8 +21,7 @@ GitHub Actions, `R CMD check --as-cran` without the PDF manual:
 * Windows, R 4.6.2: Status OK
 * Ubuntu, R 4.6.2: Status OK
 * Ubuntu, R 4.5.3: Status OK
-
-TODO before submission: add the result for R-devel.
+* Ubuntu, R-devel (2026-12-30 r91200): Status OK
 
 ## Reverse dependencies
 
