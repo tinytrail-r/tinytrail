@@ -58,7 +58,7 @@ That is all you need to add. The trail file (`_tinytrail.yaml`) is created in
 the project root on the first run and updated on every subsequent run:
 
 ```yaml
-# Project trail written by the R package tinytrail 0.3.0.
+# Project trail written by the R package tinytrail 0.2.1.
 # Learn more: https://tinytrail-r.github.io/tinytrail/
 scripts:
   01_clean.R:

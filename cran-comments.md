@@ -1,6 +1,6 @@
 ## Update
 
-This is an update from 0.2.0 to 0.3.0. The package no longer imports any other
+This is an update from 0.2.0 to 0.2.1. The package no longer imports any other
 package, and `tinytrail()` records files saved with many more functions and has
 a new argument `ignore` (see NEWS.md).
 
@@ -15,5 +15,15 @@ The notes come from the local machine, which has restricted internet access:
 * the suggested package 'arrow' was not installed,
 * the current time could not be verified.
 
-TODO before submission: add the results for Mac, Windows and R-devel. These
-have not been run yet for 0.3.0.
+GitHub Actions, `R CMD check --as-cran` without the PDF manual:
+
+* macOS (arm64), R 4.6.2: Status OK
+* Windows, R 4.6.2: Status OK
+* Ubuntu, R 4.6.2: Status OK
+* Ubuntu, R 4.5.3: Status OK
+
+TODO before submission: add the result for R-devel.
+
+## Reverse dependencies
+
+There are currently no reverse dependencies on CRAN.
