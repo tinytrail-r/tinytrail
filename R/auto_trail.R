@@ -130,8 +130,10 @@
                    pdf_compress = "output", pdf_rotate_pages = "output",
                    pdf_overlay_stamp = "output"),
   pdftools     = c(pdf_convert = "filenames"),
-  # write_bib(...) passes its arguments on to xfun::pkg_bib(x, file, ...)
-  knitr        = c(write_bib = "(function(x, file = '', ...) file)(...)"),
+  # write_bib(...) passes its arguments on to xfun::pkg_bib(x, file, ...); in
+  # older knitr it has a `file` argument of its own
+  knitr        = c(write_bib = paste0("if (exists('file', inherits = FALSE)) file else ",
+                                      "(function(x, file = '', ...) file)(...)")),
   bibtex       = c(write.bib = "file"),
   zip          = c(zip = "zipfile", zipr = "zipfile"),
   archive      = c(archive_write_files = "archive", archive_write_dir = "archive"),

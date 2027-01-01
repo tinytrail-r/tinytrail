@@ -629,10 +629,30 @@ test_that("every function in the list has the listed argument", {
       f <- get0(fn, envir = asNamespace(pkg), inherits = FALSE)
       if (is.null(f)) next
       # Functions that only take `...`, such as write.csv(), have no such argument
-      if (pkg %in% c("utils", "knitr") && names(formals(f))[1L] == "...") next
+      if (pkg == "utils" && names(formals(f))[1L] == "...") next
+      if (pkg == "knitr") next   # depends on the version, has its own test
       arg <- all.vars(str2lang(.WRITE_HOOKS[[pkg]][[fn]]))
       expect_true(all(arg %in% names(formals(f))),
                   label = paste0(pkg, "::", fn, "(", arg, " = )"))
     }
+  }
+})
+
+test_that("knitr::write_bib() is recorded in old and new versions of knitr", {
+  tmp <- withr::local_tempdir()
+  local_session(tmp)
+  suppressWarnings(knitr::write_bib("base", "positional.bib"))
+  suppressWarnings(knitr::write_bib("base", file = "named.bib"))
+  expect_true(has_output("positional.bib"))
+  expect_true(has_output("named.bib"))
+
+  # The two forms of its arguments, whichever version is installed
+  path <- str2lang(.WRITE_HOOKS$knitr[["write_bib"]])
+  old <- eval(call("function", as.pairlist(alist(x = , file = "")), path))
+  new <- eval(call("function", as.pairlist(alist(... = )), path))
+  for (f in list(old, new)) {
+    expect_equal(f("base", "a.bib"), "a.bib")
+    expect_equal(f("base", file = "a.bib"), "a.bib")
+    expect_equal(f("base"), "")
   }
 })
