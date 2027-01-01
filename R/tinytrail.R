@@ -33,15 +33,26 @@
 #' * **Base R:** `write.csv()`, `write.csv2()`, `write.table()`, `saveRDS()`,
 #'   `save()`, `write()`, `writeLines()`, `dput()`, `dump()`, `sink()`
 #' * **Graphics devices:** `png()`, `jpeg()`, `tiff()`, `bmp()`, `pdf()`,
-#'   `cairo_pdf()`, `cairo_ps()`, `svg()`, `postscript()`
+#'   `cairo_pdf()`, `cairo_ps()`, `svg()`, `postscript()`, `bitmap()`
 #' * **ragg:** `agg_png()`, `agg_jpeg()`, `agg_tiff()`, `agg_webp()`, `agg_ppm()`
-#' * **svglite:** `svglite()`
+#' * **Cairo:** `Cairo()`, `CairoPNG()`, `CairoJPEG()`, `CairoTIFF()`,
+#'   `CairoPDF()`, `CairoSVG()`, `CairoPS()`
+#' * **svglite, ggiraph, devEMF, tikzDevice:** `svglite()`, `dsvg()`, `emf()`,
+#'   `tikz()`
 #' * **ggplot2:** `ggsave()`
 #' * **cowplot:** `save_plot()`, `ggsave2()`
 #' * **gganimate:** `anim_save()`
 #' * **gifski:** `gifski()`, `save_gif()`
+#' * **animation:** `saveGIF()`, `saveVideo()`, `saveHTML()`
+#' * **av:** `av_encode_video()`, `av_capture_graphics()`
+#' * **DiagrammeR:** `export_graph()`
+#' * **rgl:** `writeOBJ()`, `writeSTL()`, `writePLY()`, `rgl.postscript()`
+#' * **rsvg:** `rsvg_png()`, `rsvg_webp()`, `rsvg_pdf()`, `rsvg_svg()`,
+#'   `rsvg_ps()`, `rsvg_eps()`
 #' * **magick:** `image_write()`, `image_write_gif()`, `image_write_video()`
-#' * **png, jpeg, tiff:** `writePNG()`, `writeJPEG()`, `writeTIFF()`
+#' * **png, jpeg, tiff, webp:** `writePNG()`, `writeJPEG()`, `writeTIFF()`,
+#'   `write_webp()`
+#' * **ijtiff, pixmap:** `write_tif()`, `write.pnm()`
 #'
 #' Data:
 #' * **readr:** `write_csv()`, `write_csv2()`, `write_tsv()`, `write_delim()`,
@@ -54,22 +65,37 @@
 #'   `write_ipc_stream()`, `write_csv_arrow()`, and the folders written by
 #'   `write_dataset()`, `write_csv_dataset()`, `write_tsv_dataset()` and
 #'   `write_delim_dataset()`
+#' * **duckplyr:** `compute_parquet()`, `compute_csv()`
 #' * **feather:** `write_feather()`
 #' * **fst:** `write_fst()`, `write.fst()`
 #' * **qs2, qs:** `qs_save()`, `qd_save()`, `qsave()`
 #' * **haven:** `write_sav()`, `write_dta()`, `write_sas()`, `write_xpt()`
-#' * **foreign:** `write.dta()`, `write.dbf()`, `write.foreign()` (the data file)
+#' * **foreign:** `write.dta()`, `write.dbf()`, `write.foreign()` (the data file),
+#'   `write.arff()`
 #' * **readstata13:** `save.dta13()`
+#' * **SASxport:** `write.xport()`
+#' * **R.matlab, rmatio:** `writeMat()`, `write.mat()`
+#' * **xgboost, safetensors:** `xgb.save()`, `safe_save_file()`
 #' * **jsonlite:** `write_json()`
 #' * **yaml:** `write_yaml()`
 #' * **xml2:** `write_xml()`, `write_html()`
+#' * **ini, configr:** `write.ini()`, `write.config()`
+#' * **stringi:** `stri_write_lines()`
 #' * **rio:** `export()`
+#' * **ape, seqinr:** `write.tree()`, `write.nexus()`, `write.dna()`,
+#'   `write.FASTA()`, `write.fasta()`
+#' * **RNifti, tuneR:** `writeNifti()`, `writeWave()`
+#' * **Archives:** `zip()` and `tar()` in utils, `zip()` and `zipr()` in zip,
+#'   `archive_write_files()` and `archive_write_dir()` in archive
 #'
 #' Excel and OpenDocument:
 #' * **writexl:** `write_xlsx()`
 #' * **openxlsx:** `write.xlsx()`, `saveWorkbook()`
 #' * **openxlsx2:** `write_xlsx()`, `wb_save()` (but not `wb$save()`)
 #' * **xlsx:** `write.xlsx()`, `write.xlsx2()`, `saveWorkbook()`
+#' * **XLConnect:** `saveWorkbook()`, `writeWorksheetToFile()`,
+#'   `writeNamedRegionToFile()`
+#' * **WriteXLS:** `WriteXLS()`
 #' * **readODS:** `write_ods()`, `write_fods()`
 #'
 #' Tables, documents and web pages:
@@ -78,6 +104,15 @@
 #' * **gt:** `gtsave()`
 #' * **xtable:** `print()` with `file`
 #' * **stargazer:** `stargazer()` with `out`
+#' * **texreg:** `texreg()`, `htmlreg()`, `wordreg()`, `screenreg()` and
+#'   `plotreg()` with `file`
+#' * **Hmisc:** `latex()` and `html()` for data frames
+#' * **tables, tableHTML:** `toLatex()`, `toHTML()`, `write_tableHTML()`
+#' * **memisc:** `write_html()`, `write.mtable()`
+#' * **formatters:** `export_as_txt()`, `export_as_rtf()`
+#' * **reporter:** `write_report()`
+#' * **arsenal:** `write2word()`, `write2html()`, `write2pdf()`
+#' * **compareGroups:** `export2word()`, `export2pdf()`
 #' * **flextable:** `save_as_docx()`, `save_as_html()`, `save_as_pptx()`,
 #'   `save_as_image()`, `save_as_rtf()`
 #' * **officer:** `print()` with `target`
@@ -85,7 +120,11 @@
 #'   `quick_pptx()`, `quick_latex()`, `quick_rtf()`
 #' * **htmlwidgets, htmltools:** `saveWidget()`, `save_html()`
 #' * **visNetwork, networkD3:** `visSave()`, `saveNetwork()`
-#' * **webshot2:** `webshot()`
+#' * **webshot, webshot2:** `webshot()`
+#' * **pagedown:** `chrome_print()` with `output`
+#' * **qpdf, pdftools:** `pdf_combine()`, `pdf_subset()`, `pdf_compress()`,
+#'   `pdf_rotate_pages()`, `pdf_overlay_stamp()`, `pdf_convert()` with `filenames`
+#' * **knitr, bibtex:** `write_bib()`, `write.bib()`
 #' * **plotly:** `save_image()`
 #'
 #' Maps, grids and networks:
@@ -94,10 +133,16 @@
 #' * **raster:** `writeRaster()`
 #' * **stars:** `write_stars()`
 #' * **tmap:** `tmap_save()`
-#' * **ncdf4:** `nc_create()`
+#' * **mapsf:** `mf_png()`, `mf_svg()`
+#' * **sp:** `write.asciigrid()`
+#' * **geojsonio:** `geojson_write()`, `topojson_write()`
+#' * **ncdf4, RNetCDF:** `nc_create()`, `create.nc()`
 #' * **igraph:** `write_graph()`
 #'
-#' This also works when another package calls one of these functions for you. A
+#' This also works when another package calls one of these functions for you. That
+#' covers, for example, `sjPlot::tab_model()`, `fixest::etable()`,
+#' `pheatmap::pheatmap()`, `VennDiagram::venn.diagram()`, `r2rtf::write_rtf()`,
+#' `expss::write_labelled_xlsx()` and `datawizard::data_write()`. A
 #' file that is saved under a temporary name and then renamed is listed under the
 #' temporary name.
 #'

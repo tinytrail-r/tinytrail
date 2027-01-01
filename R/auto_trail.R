@@ -1,7 +1,9 @@
 # Private helpers for automatic write-call interception (used by tinytrail()).
 
 # Built-in write functions to intercept, by package: c(function = argument that
-# holds the output file path). Keep the list in ?tinytrail in sync.
+# holds the output file path). The argument can also be an R expression that
+# gives the path, evaluated inside the function. Keep the list in ?tinytrail in
+# sync.
 # Left out on purpose:
 # - cat(), writeBin() and functions that only write to a connection: cat() is
 #   called constantly by other packages and by .write_registry() itself.
@@ -12,11 +14,19 @@
   base         = c(saveRDS = "file", save = "file", write = "file",
                    writeLines = "con", dput = "file", dump = "file",
                    sink = "file"),
-  utils        = c(write.table = "file", write.csv = "file", write.csv2 = "file"),
+  utils        = c(write.table = "file", write.csv = "file", write.csv2 = "file",
+                   zip = "zipfile", tar = "tarfile"),
   # Graphics devices: the path is set when the device opens
   grDevices    = c(png = "filename", jpeg = "filename", tiff = "filename",
                    bmp = "filename", pdf = "file", cairo_pdf = "filename",
-                   svg = "filename", postscript = "file", cairo_ps = "filename"),
+                   svg = "filename", postscript = "file", cairo_ps = "filename",
+                   bitmap = "file"),
+  Cairo        = c(Cairo = "file", CairoPNG = "filename",
+                   CairoJPEG = "filename", CairoTIFF = "filename",
+                   CairoPDF = "file", CairoSVG = "file", CairoPS = "file"),
+  tikzDevice   = c(tikz = "file"),
+  devEMF       = c(emf = "file"),
+  ggiraph      = c(dsvg = "file"),
   ragg         = c(agg_png = "filename", agg_jpeg = "filename",
                    agg_tiff = "filename", agg_webp = "filename",
                    agg_ppm = "filename"),
@@ -25,9 +35,20 @@
   ggplot2      = c(ggsave = "filename"),
   cowplot      = c(save_plot = "filename", ggsave2 = "filename"),
   gganimate    = c(anim_save = "filename"),
+  animation    = c(saveGIF = "movie.name", saveVideo = "video.name",
+                   saveHTML = "htmlfile"),
+  av           = c(av_encode_video = "output", av_capture_graphics = "output"),
   gifski       = c(gifski = "gif_file", save_gif = "gif_file"),
   magick       = c(image_write = "path", image_write_gif = "path",
                    image_write_video = "path"),
+  rsvg         = c(rsvg_png = "file", rsvg_webp = "file", rsvg_pdf = "file",
+                   rsvg_svg = "file", rsvg_ps = "file", rsvg_eps = "file"),
+  DiagrammeR   = c(export_graph = "file_name"),
+  rgl          = c(writeOBJ = "con", writeSTL = "con", writePLY = "con",
+                   rgl.postscript = "filename"),
+  webp         = c(write_webp = "target"),
+  ijtiff       = c(write_tif = "path"),
+  pixmap       = c(write.pnm = "file"),
   png          = c(writePNG = "target"),
   jpeg         = c(writeJPEG = "target"),
   tiff         = c(writeTIFF = "where"),
@@ -44,6 +65,7 @@
                    write_csv_arrow = "sink", write_dataset = "path",
                    write_csv_dataset = "path", write_tsv_dataset = "path",
                    write_delim_dataset = "path"),
+  duckplyr     = c(compute_parquet = "path", compute_csv = "path"),
   feather      = c(write_feather = "path"),
   fst          = c(write_fst = "path", write.fst = "path"),
   qs2          = c(qs_save = "file", qd_save = "file"),
@@ -51,18 +73,34 @@
   haven        = c(write_sav = "path", write_dta = "path", write_sas = "path",
                    write_xpt = "path"),
   foreign      = c(write.dta = "file", write.dbf = "file",
-                   write.foreign = "datafile"),
+                   write.foreign = "datafile", write.arff = "file"),
   readstata13  = c(save.dta13 = "file"),
+  SASxport     = c(write.xport = "file"),
+  R.matlab     = c(writeMat.default = "con"),
+  rmatio       = c(write.mat = "filename"),
+  xgboost      = c(xgb.save = "fname"),
+  safetensors  = c(safe_save_file = "path"),
   jsonlite     = c(write_json = "path"),
   yaml         = c(write_yaml = "file"),
   xml2         = c(write_xml = "file", write_html = "file"),
+  ini          = c(write.ini = "filepath"),
+  configr      = c(write.config = "file.path"),
+  stringi      = c(stri_write_lines = "con"),
   rio          = c(export = "file"),
+  ape          = c(write.tree = "file", write.nexus = "file", write.dna = "file",
+                   write.FASTA = "file"),
+  seqinr       = c(write.fasta = "file.out"),
+  RNifti       = c(writeNifti = "file"),
+  tuneR        = c(writeWave = "filename"),
   # Excel and OpenDocument
   writexl      = c(write_xlsx = "path"),
   openxlsx     = c(saveWorkbook = "file", write.xlsx = "file"),
   openxlsx2    = c(write_xlsx = "file", wb_save = "file"),
   xlsx         = c(write.xlsx = "file", write.xlsx2 = "file",
                    saveWorkbook = "file"),
+  # also covers writeWorksheetToFile() and writeNamedRegionToFile()
+  XLConnect    = c(saveWorkbook = "if (missing(file)) object@filename else file"),
+  WriteXLS     = c(WriteXLS = "ExcelFileName"),
   readODS      = c(write_ods = "path", write_fods = "path"),
   # Tables and documents
   tinytable    = c(save_tt = "output"),
@@ -70,6 +108,15 @@
   gt           = c(gtsave = "filename"),
   xtable       = c(print.xtable = "file"),
   stargazer    = c(stargazer = "out"),
+  texreg       = c(wordreg = "file"),   # the others use write()
+  Hmisc        = c(latex.default = "file", html.data.frame = "file"),
+  tables       = c(toHTML = "file", toLatex.tabular = "file"),
+  tableHTML    = c(write_tableHTML = "file"),
+  memisc       = c(write_html = "file", write.mtable = "file"),
+  formatters   = c(export_as_txt = "file", export_as_rtf = "file"),
+  reporter     = c(write_report = "if (is.null(file_path)) x$file_path else file_path"),
+  arsenal      = c(write2word = "file", write2html = "file", write2pdf = "file"),
+  compareGroups = c(export2word = "file", export2pdf = "file"),
   flextable    = c(save_as_docx = "path", save_as_html = "path",
                    save_as_pptx = "path", save_as_image = "path",
                    save_as_rtf = "path"),
@@ -79,12 +126,24 @@
                    quick_html = "file", quick_pdf = "file",
                    quick_pptx = "file", quick_latex = "file",
                    quick_rtf = "file"),
+  qpdf         = c(pdf_combine = "output", pdf_subset = "output",
+                   pdf_compress = "output", pdf_rotate_pages = "output",
+                   pdf_overlay_stamp = "output"),
+  pdftools     = c(pdf_convert = "filenames"),
+  # write_bib(...) passes its arguments on to xfun::pkg_bib(x, file, ...)
+  knitr        = c(write_bib = "(function(x, file = '', ...) file)(...)"),
+  bibtex       = c(write.bib = "file"),
+  zip          = c(zip = "zipfile", zipr = "zipfile"),
+  archive      = c(archive_write_files = "archive", archive_write_dir = "archive"),
   # Web pages and widgets
   htmlwidgets  = c(saveWidget = "file"),
   htmltools    = c(save_html = "file"),
   visNetwork   = c(visSave = "file"),
   networkD3    = c(saveNetwork = "file"),
+  webshot      = c(webshot = "file"),
   webshot2     = c(webshot = "file"),
+  # The default uses `format` before the function has picked one
+  pagedown     = c(chrome_print = "if (!missing(output)) output"),
   plotly       = c(save_image = "file"),
   # Maps and grids
   sf           = c(st_write = "dsn"),   # also covers write_sf()
@@ -93,7 +152,11 @@
                    writeCDF = "filename"),
   stars        = c(write_stars = "dsn"),
   tmap         = c(tmap_save = "filename"),
+  mapsf        = c(mf_png = "filename", mf_svg = "filename"),
+  sp           = c(write.asciigrid = "fname"),
+  geojsonio    = c(geojson_write = "file", topojson_write = "file"),
   ncdf4        = c(nc_create = "filename"),
+  RNetCDF      = c(create.nc = "filename"),
   igraph       = c(write_graph = "file")
 )
 
@@ -178,14 +241,26 @@
   FALSE  # reached top level: user code
 }
 
-# TRUE when `path` is a temporary file of this R session: inside tempdir() but
-# outside the project (the folder holding _tinytrail.yaml). Such files are
-# deleted when R exits, so they are never lasting outputs of a script. RStudio
+# Where packages keep their own data and caches on Linux, Mac and Windows.
+.package_folders <- function() {
+  folders <- c(
+    "~/.cache", "~/.local/share", "~/Library/Caches",
+    "~/Library/Application Support",
+    Sys.getenv(c("XDG_CACHE_HOME", "XDG_DATA_HOME", "LOCALAPPDATA", "APPDATA"))
+  )
+  folders[nzchar(folders)]
+}
+
+# TRUE when `path` is not a lasting output: inside tempdir() or one of the
+# folders where packages keep their own data and caches (.package_folders()), but
+# outside the project (the folder holding _tinytrail.yaml). Temporary
+# files are deleted when R exits, and the rest belongs to packages: ggiraph and rvg,
+# for example, save font files there. RStudio
 # writes inline plot previews there (<hash>.png in Rtmp...) by calling png()
 # straight from its C++ side, which looks like a top-level call, so the caller
 # check in .called_by_tooling() cannot catch it (issue #9). A project that
 # itself lives in tempdir() (tests, reprexes) still has its files recorded.
-.is_session_temp_file <- function(path) {
+.is_scratch_file <- function(path) {
   norm <- function(p) {
     p <- normalizePath(p, winslash = "/", mustWork = FALSE)
     if (.Platform$OS.type == "windows") tolower(p) else p
@@ -194,51 +269,59 @@
   dir <- dirname(path)
   if (!grepl("^(/|~|[A-Za-z]:|\\\\)", dir)) dir <- file.path(getwd(), dir)
   dir <- norm(dir)
-  if (!inside(dir, norm(tempdir()))) return(FALSE)
+  scratch <- vapply(c(tempdir(), .package_folders()), norm, character(1L))
+  if (!any(vapply(scratch, \(root) inside(dir, root), logical(1L)))) return(FALSE)
   registry <- getOption(".tinytrail_registry_path")
   project  <- if (is.character(registry)) norm(dirname(registry)) else NULL
   is.null(project) || !inside(dir, project)
 }
 
-# TRUE when `path` is a single file path given as text. Not files:
+# The file paths in `x`, or nothing when it is not text. Left out:
 # - database strings such as "PG:dbname=x password=y", which sf::st_write()
 #   accepts in place of a file. They can hold a password, so they must never
 #   end up in the trail;
 # - the default name of a graphics device (Rplot%03d.svg). ggsave("a.svg") opens
-#   svglite() in a way that shows this default instead of the real name.
-.is_file_path <- function(path) {
-  is.character(path) && length(path) == 1L && !is.na(path) && nzchar(path) &&
-    !grepl("^(PG|PGEO|MYSQL|MSSQL|OCI|ODBC|HANA|MONGODB|MONGODBV3):", path,
-           ignore.case = TRUE) &&
-    !grepl("://[^/]*@", path) &&
-    !grepl("^Rplot%03d\\.", path)
+#   svglite() in a way that shows this default instead of the real name;
+# - commands to send the output to ("|gs ..."), used by bitmap().
+.file_paths <- function(x) {
+  if (!is.character(x)) return(character(0))
+  x <- x[!is.na(x) & nzchar(x)]
+  x[!grepl("^(PG|PGEO|MYSQL|MSSQL|OCI|ODBC|HANA|MONGODB|MONGODBV3):", x,
+           ignore.case = TRUE) &
+      !grepl("://[^/]*@", x) &
+      !grepl("^Rplot%03d\\.", x) &
+      !startsWith(x, "|")]
+}
+
+# Records the files that a traced function is about to save. `fn_env` is the
+# evaluation frame of that function.
+.record_files <- function(x, fn_env) {
+  files <- .file_paths(x)
+  # Checked first: writeLines() is also called very often with a connection
+  if (length(files) == 0L || .called_by_tooling(fn_env)) return(invisible(NULL))
+  for (file in files) if (!.is_scratch_file(file)) tinytrail_write(file)
 }
 
 # Traces a single function. Returns TRUE on success, FALSE if unavailable.
 .hook_one <- function(fn_name, pkg, arg) {
   where <- .trace_env(pkg, fn_name)
-  if (is.null(where)) return(FALSE)
+  # An older or newer version of a package may not have the function
+  if (is.null(where) || !exists(fn_name, envir = where, inherits = is.null(pkg)))
+    return(FALSE)
 
-  from_tooling_ <- .called_by_tooling
-  is_temp_      <- .is_session_temp_file
-  is_file_      <- .is_file_path
   # ggsave() and gtsave() take the folder in a separate `path` argument
-  file_ <- as.name(arg)
+  file_ <- if (grepl("(", arg, fixed = TRUE)) str2lang(arg) else as.name(arg)
   if (arg == "filename" &&
       "path" %in% names(formals(get(fn_name, envir = where))))
     file_ <- quote(if (is.null(path)) filename else file.path(path, filename))
 
-  # The cheap checks come first: writeLines() is also called very often to write
-  # to a connection.
+  # Runs inside the traced function, so it must not create variables there
   tracer <- bquote(
-    tryCatch({
-      if (!is.null(getOption(".tinytrail_current_script"))) {
-        val <- .(file_)
-        if (.(is_file_)(val) && !(.(from_tooling_))(environment()) &&
-            !(.(is_temp_))(val))
-          .(tinytrail_write)(val)
-      }
-    }, error = function(e) NULL)
+    tryCatch(
+      if (!is.null(getOption(".tinytrail_current_script")))
+        .(.record_files)(.(file_), environment()),
+      error = function(e) NULL
+    )
   )
 
   tryCatch(

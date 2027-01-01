@@ -1,8 +1,9 @@
 # tinytrail (development version)
 
-* `tinytrail()` now records files saved with more than 90 more functions, including nanoparquet, openxlsx2, xlsx, `rio::export()`, gt, flextable, officer, magick, ragg, svglite, sf, terra, fst, qs2, `writeLines()` and `sink()`. See `?tinytrail` for the full list.
+* `tinytrail()` now records files saved with about 180 more functions for plots, tables and data files, including nanoparquet, openxlsx2, xlsx, `rio::export()`, gt, flextable, officer, texreg, Cairo, magick, ragg, svglite, sf, terra, fst, qs2, `writeLines()` and `sink()`. See `?tinytrail` for the full list.
 * `tinytrail()` starts faster. It no longer loads the packages it can record from; each one is set up when your script loads it.
 * Files are now recorded when you call `tinytrail::tinytrail()` without `library(tinytrail)`. Before, nothing was recorded.
+* Files that packages save in their own data and cache folders, such as downloaded fonts, are not recorded.
 * `ggsave(path = )` is now recorded with its folder.
 
 # tinytrail 0.2.0

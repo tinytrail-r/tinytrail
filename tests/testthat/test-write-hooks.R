@@ -540,30 +540,67 @@ test_that("ggsave(path = ) is recorded with its folder, once", {
   expect_identical(outputs, "figs/out.png")
 })
 
-test_that("database strings and default device names are not file paths", {
-  expect_false(.is_file_path("PG:dbname=x password=secret"))
-  expect_false(.is_file_path("postgresql://user:secret@host/db"))
-  expect_false(.is_file_path("Rplot%03d.svg"))
-  expect_false(.is_file_path(NULL))
-  expect_false(.is_file_path(""))
-  expect_true(.is_file_path("C:/project/out.gpkg"))
-  expect_true(.is_file_path("s3://bucket/out.parquet"))
-  expect_true(.is_file_path("figs/plot%03d.png"))
+test_that("only real file paths are recorded", {
+  expect_length(.file_paths("PG:dbname=x password=secret"), 0L)
+  expect_length(.file_paths("postgresql://user:secret@host/db"), 0L)
+  expect_length(.file_paths("Rplot%03d.svg"), 0L)
+  expect_length(.file_paths("|gs -sOutputFile=a.png"), 0L)
+  expect_length(.file_paths(NULL), 0L)
+  expect_length(.file_paths(""), 0L)
+  expect_length(.file_paths(stdout()), 0L)
+  files <- c("C:/project/out.gpkg", "s3://bucket/out.parquet", "figs/plot%03d.png")
+  expect_identical(.file_paths(files), files)
 })
 
-# Catches a renamed function or argument in a package, which would otherwise
-# silently stop its files from being recorded.
-test_that("every function in the list exists and has the listed argument", {
+test_that("files in the folders where packages keep their data are not recorded", {
+  cache <- withr::local_tempdir()
+  withr::local_envvar(XDG_CACHE_HOME = cache)
+  tmp <- withr::local_tempdir()
+  local_session(tmp)
+  writeLines("a", file.path(cache, "font.css"))
+  writeLines("a", "kept.css")
+  expect_identical(yaml::read_yaml("_tinytrail.yaml")$scripts[["test.R"]]$outputs,
+                   "kept.css")
+})
+
+test_that("the hook leaves the traced function's own variables alone", {
+  tmp <- withr::local_tempdir()
+  local_session(tmp)
+  writeLines("a", "in.txt")
+  utils::tar("out.tar", files = "in.txt", tar = "internal")
+  expect_identical(utils::untar("out.tar", list = TRUE, tar = "internal"), "in.txt")
+  expect_true(has_output("out.tar"))
+})
+
+test_that("a function that this version of a package lacks is skipped", {
+  skip_if_not_installed("jsonlite")
+  tmp <- withr::local_tempdir()
+  local_session(tmp)
+  requireNamespace("jsonlite")
+  expect_no_error(
+    tinytrail("test", name = "test.R",
+              extra_hooks = list(fn = "jsonlite::not_there", arg = "filename"))
+  )
+  jsonlite::write_json(1, "out.json")
+  expect_true(has_output("out.json"))
+})
+
+# Catches a renamed argument in a package, which would otherwise silently stop
+# its files from being recorded. Older package versions may lack a function.
+test_that("every function in the list has the listed argument", {
   skip_on_cran()
   withr::local_envvar(RGL_USE_NULL = "TRUE")
-  for (pkg in setdiff(names(.WRITE_HOOKS), "xlsx")) {   # xlsx starts Java
+  java <- c("xlsx", "XLConnect")   # loading these starts Java
+  for (pkg in setdiff(names(.WRITE_HOOKS), java)) {
     if (!suppressWarnings(requireNamespace(pkg, quietly = TRUE))) next
     for (fn in names(.WRITE_HOOKS[[pkg]])) {
       f <- get0(fn, envir = asNamespace(pkg), inherits = FALSE)
-      # write.csv(...) hands everything to write.table(), which is also listed
-      if (identical(names(formals(f)), "...")) next
-      expect_true(.WRITE_HOOKS[[pkg]][[fn]] %in% names(formals(f)),
-                  label = paste0(pkg, "::", fn, "(", .WRITE_HOOKS[[pkg]][[fn]], " = )"))
+      if (is.null(f)) next
+      # Functions that only take `...`, such as write.csv(), have no such argument
+      if (pkg %in% c("utils", "knitr") && names(formals(f))[1L] == "...") next
+      arg <- all.vars(str2lang(.WRITE_HOOKS[[pkg]][[fn]]))
+      expect_true(all(arg %in% names(formals(f))),
+                  label = paste0(pkg, "::", fn, "(", arg, " = )"))
     }
   }
 })
