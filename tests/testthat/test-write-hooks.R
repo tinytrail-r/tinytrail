@@ -22,7 +22,7 @@ local_session <- function(tmp, envir = parent.frame()) {
 }
 
 has_output <- function(filename) {
-  reg <- yaml::read_yaml("_tinytrail.yaml")
+  reg <- read_trail()
   any(grepl(filename, unlist(reg$scripts[["test.R"]]$outputs), fixed = TRUE))
 }
 
@@ -305,6 +305,7 @@ test_that("save_tt hook captures path", {
 # ---------------------------------------------------------------------------
 
 test_that("write_yaml hook captures path", {
+  skip_if_not_installed("yaml")
   tmp <- withr::local_tempdir()
   local_session(tmp)
   yaml::write_yaml(list(a = 1, b = 2), "out.yaml")
@@ -421,7 +422,7 @@ test_that("files written by knitr itself are not recorded, chunk writes are", {
   local_session(tmp)
   suppressMessages(knitr::knit("report.Rmd", quiet = TRUE, envir = new.env()))
 
-  outputs <- unlist(yaml::read_yaml("_tinytrail.yaml")$scripts[["test.R"]]$outputs)
+  outputs <- unlist(read_trail()$scripts[["test.R"]]$outputs)
   expect_true(has_output("chunk.csv"))
   expect_true(has_output("chunk_plot.png"))
   expect_false(any(grepl("figure/", outputs, fixed = TRUE)))  # chunk figures
@@ -472,7 +473,7 @@ test_that("base R text functions are recorded", {
   con <- file("connection.txt", "w")
   writeLines("a", con)
   close(con)
-  outputs <- unlist(yaml::read_yaml("_tinytrail.yaml")$scripts[["test.R"]]$outputs)
+  outputs <- unlist(read_trail()$scripts[["test.R"]]$outputs)
   expect_setequal(outputs, c("write.txt", "lines.txt", "dput.txt", "dump.R", "sink.txt"))
 })
 
@@ -536,7 +537,7 @@ test_that("ggsave(path = ) is recorded with its folder, once", {
   local_session(tmp)
   dir.create("figs")
   ggplot2::ggsave("out.png", ggplot2::ggplot(), path = "figs", width = 2, height = 2)
-  outputs <- unlist(yaml::read_yaml("_tinytrail.yaml")$scripts[["test.R"]]$outputs)
+  outputs <- unlist(read_trail()$scripts[["test.R"]]$outputs)
   expect_identical(outputs, "figs/out.png")
 })
 
@@ -559,7 +560,7 @@ test_that("files in the folders where packages keep their data are not recorded"
   local_session(tmp)
   writeLines("a", file.path(cache, "font.css"))
   writeLines("a", "kept.css")
-  expect_identical(yaml::read_yaml("_tinytrail.yaml")$scripts[["test.R"]]$outputs,
+  expect_identical(read_trail()$scripts[["test.R"]]$outputs,
                    "kept.css")
 })
 
@@ -595,7 +596,7 @@ test_that("ignore leaves out files by file name", {
   saveRDS(1, "modelXpart.rds")              # plain text, not a pattern
   write.csv(mtcars, "a_tmp_folder/b.csv")   # folder names don't count
   saveRDS(1, tinytrail_write("kept_tmp_.rds"))
-  outputs <- yaml::read_yaml("_tinytrail.yaml")$scripts[["test.R"]]$outputs
+  outputs <- read_trail()$scripts[["test.R"]]$outputs
   expect_setequal(outputs, c("modelXpart.rds", "a_tmp_folder/b.csv", "kept_tmp_.rds"))
 
   # Nothing is ignored by default, also after a call that did
@@ -612,7 +613,7 @@ test_that("a file saved under an ignored name and renamed can be recorded", {
   nanoparquet::write_parquet(mtcars, "a_tmp_.parquet")
   file.rename("a_tmp_.parquet", "a.parquet")
   tinytrail_write("a.parquet")
-  expect_identical(yaml::read_yaml("_tinytrail.yaml")$scripts[["test.R"]]$outputs,
+  expect_identical(read_trail()$scripts[["test.R"]]$outputs,
                    "a.parquet")
 })
 

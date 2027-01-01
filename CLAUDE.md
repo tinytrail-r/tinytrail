@@ -12,8 +12,8 @@ those) and nothing the code already says plainly.
 - Pure R package, no compiled code. Keep it that way: Tomas installs PR
   branches without Rtools, from the GitHub `archive/refs/heads/<branch>.tar.gz`
   link.
-- CRAN package: keep `R CMD check` clean and keep dependencies light (only
-  `yaml` in Imports).
+- CRAN package: keep `R CMD check` clean. No Imports at all (#16); `::`
+  calls to stats/utils in `R/` would need Imports, so use base R.
 
 ## Design decisions
 - Runtime: `tinytrail()` notes the start time and `tinytrail_the_end()`, placed
@@ -21,6 +21,10 @@ those) and nothing the code already says plainly.
   wins. There is no render/interactive/script label (tried and reverted in
   #11) and no automatic end detection: hooks on `source()`, knitr or R exit
   were removed in 0.2.0. `record_runtime` is deprecated and ignored.
+- Entries are named by the script's path relative to the project root
+  (`a/clean.R`; plain `clean.R` in the root). Old entries named by file name
+  only are taken over on the next run (`.adopt_old_entry()`). An explicit
+  `name =` is used as is and never takes over an entry.
 - Script name: a Quarto render knits a temporary `report.rmarkdown`, and
   rendering `script.R` knits `script.spin.Rmd`. Both must be recorded as the
   file the user wrote (`report.qmd`, `script.R`), so that a render and an
@@ -41,6 +45,14 @@ those) and nothing the code already says plainly.
 - Call-stack checks must return one value per frame: compare calls
   structurally (`identical(call[[1]], quote(source))`), never with `deparse()`,
   which returns several strings for multiline expressions (#9).
+
+- Trail file I/O is our own YAML code (`R/yaml.R`), not the yaml package
+  (#16). The writer copies `yaml::as.yaml()` layout and quoting but never
+  wraps lines; the reader must keep reading files written by yaml (wrapped
+  lines, `|` blocks) and give `identical()` results to `yaml::read_yaml()`.
+  Tests use yaml as the oracle (`read_trail()` in `helper-trail.R`). A file
+  that can't be parsed must error, never be overwritten. The version header
+  is a YAML comment, not a key, so it never appears in the data.
 
 ## Known issues / open ideas
 - #7: `missing.count` option for `tinytrail_dict()` (enhancement, open).

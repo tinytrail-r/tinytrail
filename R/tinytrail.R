@@ -14,6 +14,21 @@
   entry
 }
 
+# Up to 0.2.0, entries were named by file name only. When a script in a
+# subfolder first runs under its new name (a/clean.R), it takes over the old
+# entry (clean.R): first_run is kept and the old entry is dropped. An entry
+# that belongs to a script in the project root is left alone.
+.adopt_old_entry <- function(registry, name, root) {
+  old <- basename(name)
+  if (old == name || is.null(registry$scripts[[old]]) ||
+      !is.null(registry$scripts[[name]]$first_run) ||
+      file.exists(file.path(root, old))) return(registry)
+  registry$scripts[[name]]        <- registry$scripts[[old]]
+  registry$scripts[[old]]         <- NULL
+  registry$data_dictionary[[old]] <- NULL
+  registry
+}
+
 .sort_scripts <- function(scripts) {
   all_names <- names(scripts)
   pinned    <- all_names[vapply(scripts[all_names], \(s) isTRUE(s$pin_to_top), logical(1))]
@@ -161,7 +176,9 @@
 #'   `_tinytrail.yaml` regardless of alphabetical order. Default `FALSE`.
 #' @param record_runtime Deprecated and ignored. To record how long a script
 #'   takes, put [tinytrail_the_end()] at the end of the script.
-#' @param name Character. Override the auto-detected script name. Intended for
+#' @param name Character. Override the auto-detected script name, which is the
+#'   script's path within the project (e.g. `"clean.R"` or `"survey/clean.R"`),
+#'   so same-named scripts in different folders stay separate. Intended for
 #'   use in tests and non-standard execution environments where auto-detection
 #'   is unavailable.
 #' @param auto Logical. Automatically intercept common write functions and
@@ -217,16 +234,19 @@ tinytrail <- function(description,
     )
   }
 
-  name <- name %||% .get_current_script_name()
+  root     <- .find_root()
+  detected <- is.null(name)
+  name     <- name %||% .get_current_script_name(root)
   if (is.null(name)) {
     message("tinytrail: could not detect script name; run via source()")
     return(invisible(NULL))
   }
 
-  registry_path <- file.path(.find_root(), .REGISTRY_FILENAME)
+  registry_path <- file.path(root, .REGISTRY_FILENAME)
   options(.tinytrail_registry_path = registry_path)
 
   registry <- .read_or_init_registry(registry_path)
+  if (detected) registry <- .adopt_old_entry(registry, name, root)
   now      <- format(Sys.time(), "%Y-%m-%d %H:%M")
   entry    <- .build_script_entry(
     description = description,
@@ -324,7 +344,7 @@ tinytrail_write <- function(file) {
     root     <- .find_root()
     rel_file <- if (startsWith(file, root)) substring(file, nchar(root) + 2L) else file
 
-    registry     <- yaml::read_yaml(registry_path)
+    registry     <- .read_registry(registry_path)
     existing_raw <- registry$scripts[[script_name]]$outputs %||% list()
     existing <- if (identical(existing_raw, "none") || length(existing_raw) == 0) {
       character(0)
@@ -393,7 +413,7 @@ tinytrail_dict <- function(df, df_name = NULL, sample_values = TRUE, sample_stri
   registry_path <- .registry_path()
   if (!file.exists(registry_path)) return(invisible(df))
 
-  registry <- yaml::read_yaml(registry_path)
+  registry <- .read_registry(registry_path)
   if (is.null(registry$data_dictionary))
     registry$data_dictionary <- list()
   if (is.null(registry$data_dictionary[[script_name]]))
@@ -457,7 +477,7 @@ tinytrail_dict <- function(df, df_name = NULL, sample_values = TRUE, sample_stri
 tinytrail_the_end <- function() {
   # Prefer the script this marker sits in, so that tinytrail_the_end() in a
   # main.R that sources other scripts records main.R, not the last sourced one.
-  detected    <- .get_current_script_name()
+  detected    <- .get_current_script_name(dirname(.registry_path()))
   script_name <- if (!is.null(detected) && !is.null(.runtime_starts[[detected]])) {
     detected
   } else {
@@ -477,7 +497,7 @@ tinytrail_the_end <- function() {
 
   registry_path <- .registry_path()
   if (file.exists(registry_path)) {
-    registry <- yaml::read_yaml(registry_path)
+    registry <- .read_registry(registry_path)
     if (!is.null(registry$scripts[[script_name]])) {
       registry$scripts[[script_name]]$script_runtime <- sprintf("%.1f min", elapsed_min)
       registry$scripts <- lapply(registry$scripts, .order_registry_entry)

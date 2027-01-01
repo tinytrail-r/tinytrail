@@ -29,7 +29,9 @@ for a \code{main.R} that sources other scripts — keeps it visible at the top o
 \item{record_runtime}{Deprecated and ignored. To record how long a script
 takes, put \code{\link[=tinytrail_the_end]{tinytrail_the_end()}} at the end of the script.}
 
-\item{name}{Character. Override the auto-detected script name. Intended for
+\item{name}{Character. Override the auto-detected script name, which is the
+script's path within the project (e.g. \code{"clean.R"} or \code{"survey/clean.R"}),
+so same-named scripts in different folders stay separate. Intended for
 use in tests and non-standard execution environments where auto-detection
 is unavailable.}
 

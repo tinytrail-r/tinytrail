@@ -2,7 +2,7 @@
 
 [![CRAN status](https://www.r-pkg.org/badges/version/tinytrail)](https://CRAN.R-project.org/package=tinytrail)
 
-**tinytrail** is a lightweight R package that leaves a 'tiny trail' of human- and AI-readable records about each script's outputs, making it effortless to keep track of small to medium-sized projects.
+**tinytrail** is a lightweight R package with no dependencies that leaves a 'tiny trail' of human- and AI-readable records about each script's outputs, making it effortless to keep track of small to medium-sized projects.
 
 ## Installation
 
@@ -39,6 +39,8 @@ tinytrail_the_end()                  # optional: records script_runtime
 `tinytrail()` detects the script name and creates or updates `_tinytrail.yaml`:
 
 ```yaml
+# Project trail written by the R package tinytrail 0.2.0.
+# Learn more: https://tinytrail-r.github.io/tinytrail/
 scripts:
   01_clean.R:
     description: Clean and summarise survey data
