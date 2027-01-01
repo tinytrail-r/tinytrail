@@ -56,23 +56,87 @@ then save with common functions such as \code{write.csv()}, \code{saveRDS()} and
 }
 \section{Functions recorded automatically}{
 
+Base R and graphics:
 \itemize{
 \item \strong{Base R:} \code{write.csv()}, \code{write.csv2()}, \code{write.table()}, \code{saveRDS()},
-\code{save()}
+\code{save()}, \code{write()}, \code{writeLines()}, \code{dput()}, \code{dump()}, \code{sink()}
 \item \strong{Graphics devices:} \code{png()}, \code{jpeg()}, \code{tiff()}, \code{bmp()}, \code{pdf()},
-\code{cairo_pdf()}, \code{svg()}, \code{postscript()}
+\code{cairo_pdf()}, \code{cairo_ps()}, \code{svg()}, \code{postscript()}
+\item \strong{ragg:} \code{agg_png()}, \code{agg_jpeg()}, \code{agg_tiff()}, \code{agg_webp()}, \code{agg_ppm()}
+\item \strong{svglite:} \code{svglite()}
 \item \strong{ggplot2:} \code{ggsave()}
-\item \strong{readr:} \code{write_csv()}, \code{write_tsv()}, \code{write_delim()}, \code{write_rds()}
+\item \strong{cowplot:} \code{save_plot()}, \code{ggsave2()}
+\item \strong{gganimate:} \code{anim_save()}
+\item \strong{gifski:} \code{gifski()}, \code{save_gif()}
+\item \strong{magick:} \code{image_write()}, \code{image_write_gif()}, \code{image_write_video()}
+\item \strong{png, jpeg, tiff:} \code{writePNG()}, \code{writeJPEG()}, \code{writeTIFF()}
+}
+
+Data:
+\itemize{
+\item \strong{readr:} \code{write_csv()}, \code{write_csv2()}, \code{write_tsv()}, \code{write_delim()},
+\code{write_excel_csv()}, \code{write_excel_csv2()}, \code{write_rds()}, \code{write_lines()},
+\code{write_file()}
+\item \strong{vroom:} \code{vroom_write()}, \code{vroom_write_lines()}
 \item \strong{data.table:} \code{fwrite()}
-\item \strong{writexl:} \code{write_xlsx()}
-\item \strong{openxlsx:} \code{saveWorkbook()}
-\item \strong{haven:} \code{write_sav()}, \code{write_dta()}, \code{write_sas()}
-\item \strong{arrow:} \code{write_parquet()}, \code{write_feather()}
+\item \strong{nanoparquet:} \code{write_parquet()}, \code{append_parquet()}
+\item \strong{arrow:} \code{write_parquet()}, \code{write_feather()}, \code{write_ipc_file()},
+\code{write_ipc_stream()}, \code{write_csv_arrow()}, and the folders written by
+\code{write_dataset()}, \code{write_csv_dataset()}, \code{write_tsv_dataset()} and
+\code{write_delim_dataset()}
+\item \strong{feather:} \code{write_feather()}
+\item \strong{fst:} \code{write_fst()}, \code{write.fst()}
+\item \strong{qs2, qs:} \code{qs_save()}, \code{qd_save()}, \code{qsave()}
+\item \strong{haven:} \code{write_sav()}, \code{write_dta()}, \code{write_sas()}, \code{write_xpt()}
+\item \strong{foreign:} \code{write.dta()}, \code{write.dbf()}, \code{write.foreign()} (the data file)
+\item \strong{readstata13:} \code{save.dta13()}
 \item \strong{jsonlite:} \code{write_json()}
 \item \strong{yaml:} \code{write_yaml()}
+\item \strong{xml2:} \code{write_xml()}, \code{write_html()}
+\item \strong{rio:} \code{export()}
+}
+
+Excel and OpenDocument:
+\itemize{
+\item \strong{writexl:} \code{write_xlsx()}
+\item \strong{openxlsx:} \code{write.xlsx()}, \code{saveWorkbook()}
+\item \strong{openxlsx2:} \code{write_xlsx()}, \code{wb_save()} (but not \code{wb$save()})
+\item \strong{xlsx:} \code{write.xlsx()}, \code{write.xlsx2()}, \code{saveWorkbook()}
+\item \strong{readODS:} \code{write_ods()}, \code{write_fods()}
+}
+
+Tables, documents and web pages:
+\itemize{
 \item \strong{tinytable:} \code{save_tt()}
 \item \strong{kableExtra:} \code{save_kable()}
+\item \strong{gt:} \code{gtsave()}
+\item \strong{xtable:} \code{print()} with \code{file}
+\item \strong{stargazer:} \code{stargazer()} with \code{out}
+\item \strong{flextable:} \code{save_as_docx()}, \code{save_as_html()}, \code{save_as_pptx()},
+\code{save_as_image()}, \code{save_as_rtf()}
+\item \strong{officer:} \code{print()} with \code{target}
+\item \strong{huxtable:} \code{quick_docx()}, \code{quick_xlsx()}, \code{quick_html()}, \code{quick_pdf()},
+\code{quick_pptx()}, \code{quick_latex()}, \code{quick_rtf()}
+\item \strong{htmlwidgets, htmltools:} \code{saveWidget()}, \code{save_html()}
+\item \strong{visNetwork, networkD3:} \code{visSave()}, \code{saveNetwork()}
+\item \strong{webshot2:} \code{webshot()}
+\item \strong{plotly:} \code{save_image()}
 }
+
+Maps, grids and networks:
+\itemize{
+\item \strong{sf:} \code{st_write()}, \code{write_sf()}
+\item \strong{terra:} \code{writeRaster()}, \code{writeVector()}, \code{writeCDF()}
+\item \strong{raster:} \code{writeRaster()}
+\item \strong{stars:} \code{write_stars()}
+\item \strong{tmap:} \code{tmap_save()}
+\item \strong{ncdf4:} \code{nc_create()}
+\item \strong{igraph:} \code{write_graph()}
+}
+
+This also works when another package calls one of these functions for you. A
+file that is saved under a temporary name and then renamed is listed under the
+temporary name.
 
 If you save with another function, add it with \code{extra_hooks} or wrap the
 file path in \code{\link[=tinytrail_write]{tinytrail_write()}}. Also use \code{\link[=tinytrail_write]{tinytrail_write()}} when you save

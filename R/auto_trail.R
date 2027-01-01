@@ -1,39 +1,100 @@
 # Private helpers for automatic write-call interception (used by tinytrail()).
 
-# Built-in write functions to intercept: key -> list(fn, pkg, arg)
-# "arg" is the parameter name holding the output file path in each function.
+# Built-in write functions to intercept, by package: c(function = argument that
+# holds the output file path). Keep the list in ?tinytrail in sync.
+# Left out on purpose:
+# - cat(), writeBin() and functions that only write to a connection: cat() is
+#   called constantly by other packages and by .write_registry() itself.
+# - Functions whose argument is only sometimes a file, where a keyword would be
+#   recorded as a file, e.g. modelsummary(output = "markdown"). The files they
+#   do save are recorded through the package that writes them.
 .WRITE_HOOKS <- list(
-  write.table   = list(fn = "write.table",   pkg = "utils",      arg = "file"),
-  write.csv     = list(fn = "write.csv",     pkg = "utils",      arg = "file"),
-  write.csv2    = list(fn = "write.csv2",    pkg = "utils",      arg = "file"),
-  saveRDS       = list(fn = "saveRDS",       pkg = "base",       arg = "file"),
-  save          = list(fn = "save",          pkg = "base",       arg = "file"),
-  write_csv     = list(fn = "write_csv",     pkg = "readr",      arg = "file"),
-  write_tsv     = list(fn = "write_tsv",     pkg = "readr",      arg = "file"),
-  write_delim   = list(fn = "write_delim",   pkg = "readr",      arg = "file"),
-  write_rds     = list(fn = "write_rds",     pkg = "readr",      arg = "file"),
-  ggsave        = list(fn = "ggsave",        pkg = "ggplot2",    arg = "filename"),
-  write_xlsx    = list(fn = "write_xlsx",    pkg = "writexl",    arg = "path"),
-  saveWorkbook  = list(fn = "saveWorkbook",  pkg = "openxlsx",   arg = "file"),
-  write_parquet = list(fn = "write_parquet", pkg = "arrow",      arg = "sink"),
-  write_feather = list(fn = "write_feather", pkg = "arrow",      arg = "sink"),
-  write_sav     = list(fn = "write_sav",     pkg = "haven",      arg = "path"),
-  write_dta     = list(fn = "write_dta",     pkg = "haven",      arg = "path"),
-  write_sas     = list(fn = "write_sas",     pkg = "haven",      arg = "path"),
-  write_json    = list(fn = "write_json",    pkg = "jsonlite",   arg = "path"),
-  fwrite        = list(fn = "fwrite",        pkg = "data.table", arg = "file"),
-  save_tt       = list(fn = "save_tt",       pkg = "tinytable",  arg = "output"),
-  write_yaml    = list(fn = "write_yaml",    pkg = "yaml",       arg = "file"),
-  save_kable    = list(fn = "save_kable",    pkg = "kableExtra", arg = "file"),
-  # grDevices — base R graphics devices (C-backed, path set at device open)
-  png           = list(fn = "png",           pkg = "grDevices",  arg = "filename"),
-  jpeg          = list(fn = "jpeg",          pkg = "grDevices",  arg = "filename"),
-  tiff          = list(fn = "tiff",          pkg = "grDevices",  arg = "filename"),
-  bmp           = list(fn = "bmp",           pkg = "grDevices",  arg = "filename"),
-  pdf           = list(fn = "pdf",           pkg = "grDevices",  arg = "file"),
-  cairo_pdf     = list(fn = "cairo_pdf",     pkg = "grDevices",  arg = "filename"),
-  svg           = list(fn = "svg",           pkg = "grDevices",  arg = "filename"),
-  postscript    = list(fn = "postscript",    pkg = "grDevices",  arg = "file")
+  base         = c(saveRDS = "file", save = "file", write = "file",
+                   writeLines = "con", dput = "file", dump = "file",
+                   sink = "file"),
+  utils        = c(write.table = "file", write.csv = "file", write.csv2 = "file"),
+  # Graphics devices: the path is set when the device opens
+  grDevices    = c(png = "filename", jpeg = "filename", tiff = "filename",
+                   bmp = "filename", pdf = "file", cairo_pdf = "filename",
+                   svg = "filename", postscript = "file", cairo_ps = "filename"),
+  ragg         = c(agg_png = "filename", agg_jpeg = "filename",
+                   agg_tiff = "filename", agg_webp = "filename",
+                   agg_ppm = "filename"),
+  svglite      = c(svglite = "filename"),
+  # Plots and images
+  ggplot2      = c(ggsave = "filename"),
+  cowplot      = c(save_plot = "filename", ggsave2 = "filename"),
+  gganimate    = c(anim_save = "filename"),
+  gifski       = c(gifski = "gif_file", save_gif = "gif_file"),
+  magick       = c(image_write = "path", image_write_gif = "path",
+                   image_write_video = "path"),
+  png          = c(writePNG = "target"),
+  jpeg         = c(writeJPEG = "target"),
+  tiff         = c(writeTIFF = "where"),
+  # Data
+  readr        = c(write_csv = "file", write_csv2 = "file", write_tsv = "file",
+                   write_delim = "file", write_excel_csv = "file",
+                   write_excel_csv2 = "file", write_rds = "file",
+                   write_lines = "file", write_file = "file"),
+  vroom        = c(vroom_write = "file", vroom_write_lines = "file"),
+  data.table   = c(fwrite = "file"),
+  nanoparquet  = c(write_parquet = "file", append_parquet = "file"),
+  arrow        = c(write_parquet = "sink", write_feather = "sink",
+                   write_ipc_file = "sink", write_ipc_stream = "sink",
+                   write_csv_arrow = "sink", write_dataset = "path",
+                   write_csv_dataset = "path", write_tsv_dataset = "path",
+                   write_delim_dataset = "path"),
+  feather      = c(write_feather = "path"),
+  fst          = c(write_fst = "path", write.fst = "path"),
+  qs2          = c(qs_save = "file", qd_save = "file"),
+  qs           = c(qsave = "file"),
+  haven        = c(write_sav = "path", write_dta = "path", write_sas = "path",
+                   write_xpt = "path"),
+  foreign      = c(write.dta = "file", write.dbf = "file",
+                   write.foreign = "datafile"),
+  readstata13  = c(save.dta13 = "file"),
+  jsonlite     = c(write_json = "path"),
+  yaml         = c(write_yaml = "file"),
+  xml2         = c(write_xml = "file", write_html = "file"),
+  rio          = c(export = "file"),
+  # Excel and OpenDocument
+  writexl      = c(write_xlsx = "path"),
+  openxlsx     = c(saveWorkbook = "file", write.xlsx = "file"),
+  openxlsx2    = c(write_xlsx = "file", wb_save = "file"),
+  xlsx         = c(write.xlsx = "file", write.xlsx2 = "file",
+                   saveWorkbook = "file"),
+  readODS      = c(write_ods = "path", write_fods = "path"),
+  # Tables and documents
+  tinytable    = c(save_tt = "output"),
+  kableExtra   = c(save_kable = "file"),
+  gt           = c(gtsave = "filename"),
+  xtable       = c(print.xtable = "file"),
+  stargazer    = c(stargazer = "out"),
+  flextable    = c(save_as_docx = "path", save_as_html = "path",
+                   save_as_pptx = "path", save_as_image = "path",
+                   save_as_rtf = "path"),
+  officer      = c(print.rdocx = "target", print.rpptx = "target",
+                   print.rxlsx = "target", print.rtf = "target"),
+  huxtable     = c(quick_docx = "file", quick_xlsx = "file",
+                   quick_html = "file", quick_pdf = "file",
+                   quick_pptx = "file", quick_latex = "file",
+                   quick_rtf = "file"),
+  # Web pages and widgets
+  htmlwidgets  = c(saveWidget = "file"),
+  htmltools    = c(save_html = "file"),
+  visNetwork   = c(visSave = "file"),
+  networkD3    = c(saveNetwork = "file"),
+  webshot2     = c(webshot = "file"),
+  plotly       = c(save_image = "file"),
+  # Maps and grids
+  sf           = c(st_write = "dsn"),   # also covers write_sf()
+  # terra's writeRaster() also covers raster's
+  terra        = c(writeRaster = "filename", writeVector = "filename",
+                   writeCDF = "filename"),
+  stars        = c(write_stars = "dsn"),
+  tmap         = c(tmap_save = "filename"),
+  ncdf4        = c(nc_create = "filename"),
+  igraph       = c(write_graph = "file")
 )
 
 # Parses "pkg::fn" or "fn" from an extra_hooks entry into a spec list.
@@ -46,19 +107,19 @@
   }
 }
 
-# Returns the environment to trace in for a given package.
-# Prefers the attached package env (intercepts fn() search-path calls).
-# Falls back to namespace when the package is not attached (intercepts pkg::fn() calls).
-.trace_env <- function(pkg) {
+# Returns the environment to trace `fn` in, or NULL while its package is not
+# loaded. Prefers the attached package env, where trace() covers both fn() and
+# pkg::fn() calls. Falls back to the namespace for packages that are loaded but
+# not attached and for unexported S3 methods such as officer's print methods.
+.trace_env <- function(pkg, fn) {
   if (is.null(pkg)) return(globalenv())
-  if (identical(pkg, "rgl") && !isNamespaceLoaded("rgl")) {
-    old <- getOption("rgl.useNULL")
-    options(rgl.useNULL = TRUE)
-    on.exit(options(rgl.useNULL = old), add = TRUE)
-  }
-  if (!suppressWarnings(requireNamespace(pkg, quietly = TRUE))) return(NULL)
+  if (!isNamespaceLoaded(pkg)) return(NULL)
   pkg_env_name <- paste0("package:", pkg)
-  if (pkg_env_name %in% search()) as.environment(pkg_env_name) else asNamespace(pkg)
+  if (pkg_env_name %in% search() &&
+      exists(fn, envir = as.environment(pkg_env_name), inherits = FALSE))
+    as.environment(pkg_env_name)
+  else
+    asNamespace(pkg)
 }
 
 # Packages whose own file writes are never outputs of the user's script:
@@ -139,20 +200,43 @@
   is.null(project) || !inside(dir, project)
 }
 
+# TRUE when `path` is a single file path given as text. Not files:
+# - database strings such as "PG:dbname=x password=y", which sf::st_write()
+#   accepts in place of a file. They can hold a password, so they must never
+#   end up in the trail;
+# - the default name of a graphics device (Rplot%03d.svg). ggsave("a.svg") opens
+#   svglite() in a way that shows this default instead of the real name.
+.is_file_path <- function(path) {
+  is.character(path) && length(path) == 1L && !is.na(path) && nzchar(path) &&
+    !grepl("^(PG|PGEO|MYSQL|MSSQL|OCI|ODBC|HANA|MONGODB|MONGODBV3):", path,
+           ignore.case = TRUE) &&
+    !grepl("://[^/]*@", path) &&
+    !grepl("^Rplot%03d\\.", path)
+}
+
 # Traces a single function. Returns TRUE on success, FALSE if unavailable.
 .hook_one <- function(fn_name, pkg, arg) {
-  where <- .trace_env(pkg)
+  where <- .trace_env(pkg, fn_name)
   if (is.null(where)) return(FALSE)
 
   from_tooling_ <- .called_by_tooling
   is_temp_      <- .is_session_temp_file
+  is_file_      <- .is_file_path
+  # ggsave() and gtsave() take the folder in a separate `path` argument
+  file_ <- as.name(arg)
+  if (arg == "filename" &&
+      "path" %in% names(formals(get(fn_name, envir = where))))
+    file_ <- quote(if (is.null(path)) filename else file.path(path, filename))
+
+  # The cheap checks come first: writeLines() is also called very often to write
+  # to a connection.
   tracer <- bquote(
     tryCatch({
-      if (!is.null(getOption(".tinytrail_current_script")) && !(.(from_tooling_))(environment())) {
-        val <- .(as.name(arg))
-        if (is.character(val) && length(val) == 1L && nzchar(val) &&
+      if (!is.null(getOption(".tinytrail_current_script"))) {
+        val <- .(file_)
+        if (.(is_file_)(val) && !(.(from_tooling_))(environment()) &&
             !(.(is_temp_))(val))
-          tinytrail_write(val)
+          .(tinytrail_write)(val)
       }
     }, error = function(e) NULL)
   )
@@ -164,40 +248,74 @@
 }
 
 # Activates hooks for all built-in write functions plus any user-supplied extras.
-# Stores the active key list and full hook table in options for teardown.
+# Packages that are not loaded yet are hooked when they load, so tinytrail()
+# never loads a package itself: loading every package in .WRITE_HOOKS would
+# take several seconds, and xlsx would start Java.
+# Stores the active hooks in an option for teardown.
 .setup_write_hooks <- function(extra = NULL) {
   hooks <- .WRITE_HOOKS
-  if (!is.null(extra)) {
-    for (i in seq_along(extra$fn)) {
-      spec <- .parse_hook_spec(extra$fn[i], extra$arg[i])
-      hooks[[paste0(spec$pkg %||% "global", "::", spec$fn)]] <- spec
+  specs <- lapply(seq_along(extra$fn), \(i) .parse_hook_spec(extra$fn[i], extra$arg[i]))
+  for (spec in specs) {
+    if (is.null(spec$pkg)) next
+    hooks[[spec$pkg]] <- c(
+      hooks[[spec$pkg]][setdiff(names(hooks[[spec$pkg]]), spec$fn)],
+      structure(spec$arg, names = spec$fn)
+    )
+  }
+
+  options(.tinytrail_traced_fns = NULL)
+  for (spec in specs) {
+    if (is.null(spec$pkg)) .hook_and_note(spec$fn, NULL, spec$arg)
+  }
+
+  .remove_load_hooks()
+  for (pkg in names(hooks)) {
+    if (isNamespaceLoaded(pkg)) {
+      .hook_package(pkg, hooks[[pkg]])
+    } else {
+      setHook(packageEvent(pkg, "onLoad"), .load_hook(pkg, hooks[[pkg]]))
     }
   }
+  options(.tinytrail_waiting_pkgs = names(hooks))
+  invisible(NULL)
+}
 
-  traced <- character(0)
-  for (key in names(hooks)) {
-    spec <- hooks[[key]]
-    if (.hook_one(spec$fn, spec$pkg, spec$arg)) traced <- c(traced, key)
+.hook_package <- function(pkg, fns) {
+  for (fn in names(fns)) .hook_and_note(fn, pkg, fns[[fn]])
+}
+
+.hook_and_note <- function(fn, pkg, arg) {
+  if (.hook_one(fn, pkg, arg)) {
+    options(.tinytrail_traced_fns = c(getOption(".tinytrail_traced_fns"),
+                                      list(list(fn = fn, pkg = pkg))))
   }
+}
 
-  options(.tinytrail_traced_fns  = traced,
-          .tinytrail_hooks_table = hooks)
-  invisible(traced)
+# The function R runs when `pkg` loads. The class marks it as tinytrail's own,
+# so that .remove_load_hooks() leaves everyone else's hooks alone.
+.load_hook <- function(pkg, fns) {
+  force(pkg)
+  force(fns)
+  structure(function(...) .hook_package(pkg, fns), class = "tinytrail_load_hook")
+}
+
+.remove_load_hooks <- function() {
+  for (pkg in getOption(".tinytrail_waiting_pkgs")) {
+    event <- packageEvent(pkg, "onLoad")
+    setHook(event, Filter(\(h) !inherits(h, "tinytrail_load_hook"), getHook(event)),
+            "replace")
+  }
+  options(.tinytrail_waiting_pkgs = NULL)
 }
 
 # Removes all active hooks and clears the tracking options.
 .teardown_write_hooks <- function() {
-  traced <- getOption(".tinytrail_traced_fns",  character(0))
-  hooks  <- getOption(".tinytrail_hooks_table", list())
-  for (key in traced) {
-    spec <- hooks[[key]]
-    if (is.null(spec)) next
-    where <- tryCatch(.trace_env(spec$pkg), error = function(e) NULL)
+  .remove_load_hooks()
+  for (spec in getOption(".tinytrail_traced_fns")) {
+    where <- .trace_env(spec$pkg, spec$fn)
     if (!is.null(where))
       tryCatch(suppressMessages(untrace(spec$fn, where = where)), error = function(e) NULL)
   }
-  options(.tinytrail_traced_fns  = NULL,
-          .tinytrail_hooks_table = NULL)
+  options(.tinytrail_traced_fns = NULL)
   invisible(NULL)
 }
-

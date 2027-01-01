@@ -13,7 +13,6 @@ local_session <- function(tmp, envir = parent.frame()) {
     .tinytrail_current_script = NULL,
     .tinytrail_registry_path  = NULL,
     .tinytrail_traced_fns     = NULL,
-    .tinytrail_hooks_table    = NULL,
     .local_envir = envir
   )
   tinytrail(name = "test.R", data_source = "none",
@@ -407,7 +406,6 @@ test_that("user writes are still recorded while IDE internals are attached", {
 test_that("files written by knitr itself are not recorded, chunk writes are", {
   skip_if_not_installed("knitr")
   tmp <- withr::local_tempdir()
-  local_session(tmp)
   writeLines(c(
     "```{r plot}",
     "plot(1:10)",
@@ -419,7 +417,8 @@ test_that("files written by knitr itself are not recorded, chunk writes are", {
     "write.csv(mtcars, 'chunk.csv')",
     "png('chunk_plot.png'); plot(1); invisible(dev.off())",
     "```"
-  ), "report.Rmd")
+  ), file.path(tmp, "report.Rmd"))
+  local_session(tmp)
   suppressMessages(knitr::knit("report.Rmd", quiet = TRUE, envir = new.env()))
 
   outputs <- unlist(yaml::read_yaml("_tinytrail.yaml")$scripts[["test.R"]]$outputs)
@@ -454,4 +453,117 @@ test_that("session temp files outside the project are not recorded", {
   expect_false(has_output("132ab11ca11243498a949fc803a5e26a.png"))
   expect_false(has_output("scratch.rds"))
   expect_true(has_output("kept.csv"))
+})
+
+# ---------------------------------------------------------------------------
+# The full list of functions
+# ---------------------------------------------------------------------------
+
+test_that("base R text functions are recorded", {
+  tmp <- withr::local_tempdir()
+  local_session(tmp)
+  x <- 1
+  write("a", "write.txt")
+  writeLines("a", "lines.txt")
+  dput(x, "dput.txt")
+  dump("x", "dump.R")
+  sink("sink.txt")
+  sink()
+  con <- file("connection.txt", "w")
+  writeLines("a", con)
+  close(con)
+  outputs <- unlist(yaml::read_yaml("_tinytrail.yaml")$scripts[["test.R"]]$outputs)
+  expect_setequal(outputs, c("write.txt", "lines.txt", "dput.txt", "dump.R", "sink.txt"))
+})
+
+test_that("a package loaded after tinytrail() is hooked when it loads", {
+  skip_if_not_installed("nanoparquet")
+  unloadNamespace("nanoparquet")
+  tmp <- withr::local_tempdir()
+  local_session(tmp)
+  expect_false(isNamespaceLoaded("nanoparquet"))
+
+  nanoparquet::write_parquet(mtcars, "out.parquet")
+  expect_true(has_output("out.parquet"))
+
+  .teardown_write_hooks()
+  expect_false(inherits(nanoparquet::write_parquet, "traceable"))
+  expect_length(getHook(packageEvent("arrow", "onLoad")), 0L)
+})
+
+test_that("hooks are removed again when the package was attached later", {
+  skip_if_not_installed("nanoparquet")
+  unloadNamespace("nanoparquet")
+  tmp <- withr::local_tempdir()
+  local_session(tmp)
+  withr::local_package("nanoparquet")
+  write_parquet(mtcars, "out.parquet")
+  expect_true(has_output("out.parquet"))
+
+  .teardown_write_hooks()
+  expect_false(inherits(write_parquet, "traceable"))
+  expect_false(inherits(nanoparquet::write_parquet, "traceable"))
+})
+
+test_that("teardown leaves other packages' load hooks alone", {
+  event <- packageEvent("notapackage", "onLoad")
+  setHook(event, function(...) "mine")
+  withr::defer(setHook(event, NULL, "replace"))
+  tmp <- withr::local_tempdir()
+  withr::local_dir(tmp)
+  tinytrail("test", name = "test.R",
+            extra_hooks = list(fn = "notapackage::save_it", arg = "file"))
+  expect_length(getHook(event), 2L)
+  .teardown_write_hooks()
+  expect_length(getHook(event), 1L)
+  expect_identical(getHook(event)[[1L]](), "mine")
+})
+
+test_that("extra_hooks adds to a package that is already in the list", {
+  skip_if_not_installed("jsonlite")
+  tmp <- withr::local_tempdir()
+  local_session(tmp)
+  tinytrail("test", name = "test.R",
+            extra_hooks = list(fn = "utils::write.socket", arg = "string"))
+  write.csv(mtcars, "out.csv")
+  expect_true(has_output("out.csv"))
+  expect_s4_class(utils::write.socket, "functionWithTrace")
+})
+
+test_that("ggsave(path = ) is recorded with its folder, once", {
+  skip_if_not_installed("ggplot2")
+  tmp <- withr::local_tempdir()
+  local_session(tmp)
+  dir.create("figs")
+  ggplot2::ggsave("out.png", ggplot2::ggplot(), path = "figs", width = 2, height = 2)
+  outputs <- unlist(yaml::read_yaml("_tinytrail.yaml")$scripts[["test.R"]]$outputs)
+  expect_identical(outputs, "figs/out.png")
+})
+
+test_that("database strings and default device names are not file paths", {
+  expect_false(.is_file_path("PG:dbname=x password=secret"))
+  expect_false(.is_file_path("postgresql://user:secret@host/db"))
+  expect_false(.is_file_path("Rplot%03d.svg"))
+  expect_false(.is_file_path(NULL))
+  expect_false(.is_file_path(""))
+  expect_true(.is_file_path("C:/project/out.gpkg"))
+  expect_true(.is_file_path("s3://bucket/out.parquet"))
+  expect_true(.is_file_path("figs/plot%03d.png"))
+})
+
+# Catches a renamed function or argument in a package, which would otherwise
+# silently stop its files from being recorded.
+test_that("every function in the list exists and has the listed argument", {
+  skip_on_cran()
+  withr::local_envvar(RGL_USE_NULL = "TRUE")
+  for (pkg in setdiff(names(.WRITE_HOOKS), "xlsx")) {   # xlsx starts Java
+    if (!suppressWarnings(requireNamespace(pkg, quietly = TRUE))) next
+    for (fn in names(.WRITE_HOOKS[[pkg]])) {
+      f <- get0(fn, envir = asNamespace(pkg), inherits = FALSE)
+      # write.csv(...) hands everything to write.table(), which is also listed
+      if (identical(names(formals(f)), "...")) next
+      expect_true(.WRITE_HOOKS[[pkg]][[fn]] %in% names(formals(f)),
+                  label = paste0(pkg, "::", fn, "(", .WRITE_HOOKS[[pkg]][[fn]], " = )"))
+    }
+  }
 })

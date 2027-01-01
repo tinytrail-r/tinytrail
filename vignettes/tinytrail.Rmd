@@ -89,7 +89,7 @@ because you save with a function that is not in the list. Wrap it around the
 file path. It records the path and returns it unchanged:
 
 ```{r write, eval=FALSE}
-writeLines(notes, tinytrail_write("results/notes.txt"))
+cat(notes, file = tinytrail_write("results/notes.txt"))
 ```
 
 If you use the same function often, add it once with `extra_hooks` instead:
@@ -97,7 +97,7 @@ If you use the same function often, add it once with `extra_hooks` instead:
 ```{r extra-hooks, eval=FALSE}
 tinytrail(
   description = "Clean and reshape survey data",
-  extra_hooks = list(fn = "qs2::qs_save", arg = "file")
+  extra_hooks = list(fn = "mypackage::save_report", arg = "path")
 )
 ```
 
