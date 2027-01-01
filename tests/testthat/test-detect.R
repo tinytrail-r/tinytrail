@@ -3,6 +3,7 @@
 local_clean_options <- function(envir = parent.frame()) {
   withr::local_options(
     .tinytrail_current_script = NULL,
+    .tinytrail_recording      = NULL,
     .tinytrail_registry_path  = NULL,
     .local_envir = envir
   )

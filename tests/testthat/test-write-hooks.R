@@ -13,6 +13,7 @@ local_session <- function(tmp, envir = parent.frame()) {
     .tinytrail_current_script = NULL,
     .tinytrail_registry_path  = NULL,
     .tinytrail_traced_fns     = NULL,
+    .tinytrail_recording      = NULL,
     .local_envir = envir
   )
   tinytrail(name = "test.R", data_source = "none",
@@ -713,4 +714,109 @@ test_that("knitr::write_bib() is recorded in old and new versions of knitr", {
     expect_equal(f("base", file = "a.bib"), "a.bib")
     expect_equal(f("base"), "")
   }
+})
+
+# ---------------------------------------------------------------------------
+# Scripts that run other scripts, and turning recording off
+# ---------------------------------------------------------------------------
+
+outputs_of <- function(script) read_trail()$scripts[[script]]$outputs
+
+# A session in an empty project, with no script recorded yet
+local_empty_session <- function(envir = parent.frame()) {
+  tmp <- withr::local_tempdir(.local_envir = envir)
+  local_session(tmp, envir = envir)
+  .teardown_write_hooks()
+  options(.tinytrail_recording = NULL, .tinytrail_current_script = NULL)
+  file.create(".here")
+}
+
+test_that("recording goes back to the calling script when source() ends", {
+  local_empty_session()
+  writeLines(c("tinytrail::tinytrail('grandchild')", "saveRDS(1, 'g.rds')"), "grandchild.R")
+  writeLines(c("tinytrail::tinytrail('child', ignore = 'skip')",
+               "saveRDS(1, 'c1.rds')", "saveRDS(1, 'c_skip.rds')",
+               "source('grandchild.R')", "saveRDS(1, 'c2.rds')"), "child.R")
+  writeLines(c("tinytrail::tinytrail('main', ignore = 'other')",
+               "saveRDS(1, 'm1.rds')", "source('child.R')", "saveRDS(1, 'm2.rds')",
+               "saveRDS(1, 'm_skip.rds')", "saveRDS(1, 'm_other.rds')",
+               "invisible(tinytrail::tinytrail_write('m3.rds'))"), "main.R")
+  source("main.R")
+  expect_identical(outputs_of("grandchild.R"), "g.rds")
+  expect_setequal(outputs_of("child.R"), c("c1.rds", "c2.rds"))
+  expect_setequal(outputs_of("main.R"), c("m1.rds", "m2.rds", "m_skip.rds", "m3.rds"))
+
+  # Nothing is recorded any more once main.R has ended
+  saveRDS(1, "later.rds")
+  expect_false("later.rds" %in% outputs_of("main.R"))
+  expect_false(inherits(saveRDS, "traceable"))
+})
+
+test_that("recording also goes back when tinytrail() was called outside source()", {
+  local_empty_session()
+  writeLines(c("tinytrail::tinytrail('child')", "saveRDS(1, 'c.rds')"), "child.R")
+  tinytrail("main", name = "main.R",
+            extra_hooks = list(fn = "my_save", arg = "path"))
+  source("child.R")
+  saveRDS(1, "m.rds")
+  expect_identical(outputs_of("child.R"), "c.rds")
+  expect_identical(outputs_of("main.R"), "m.rds")
+})
+
+test_that("recording goes back to the calling script when the sourced script fails", {
+  local_empty_session()
+  writeLines(c("tinytrail::tinytrail('child')", "stop('oops')"), "child.R")
+  writeLines(c("tinytrail::tinytrail('main')", "try(source('child.R'), silent = TRUE)",
+               "saveRDS(1, 'm.rds')"), "main.R")
+  source("main.R")
+  expect_identical(outputs_of("main.R"), "m.rds")
+})
+
+test_that("a script that calls tinytrail() twice is not resumed after it ends", {
+  local_empty_session()
+  writeLines(c("tinytrail::tinytrail('a')", "tinytrail::tinytrail('a')",
+               "saveRDS(1, 'a.rds')"), "a.R")
+  source("a.R")
+  expect_false(inherits(saveRDS, "traceable"))
+  expect_identical(outputs_of("a.R"), "a.rds")
+})
+
+test_that("auto = FALSE turns off recording from an earlier tinytrail() call", {
+  local_empty_session()
+  tinytrail("one", name = "one.R")
+  saveRDS(1, "one.rds")
+  tinytrail("two", name = "two.R", auto = FALSE)
+  saveRDS(1, "two.rds")
+  saveRDS(1, tinytrail_write("chosen.rds"))
+  expect_identical(outputs_of("one.R"), "one.rds")
+  expect_identical(outputs_of("two.R"), "chosen.rds")
+})
+
+test_that("auto = FALSE in a sourced script doesn't affect the calling script", {
+  local_empty_session()
+  writeLines(c("tinytrail::tinytrail('child', auto = FALSE)", "saveRDS(1, 'c.rds')"), "child.R")
+  writeLines(c("tinytrail::tinytrail('main')", "source('child.R')", "saveRDS(1, 'm.rds')"), "main.R")
+  source("main.R")
+  expect_identical(outputs_of("child.R"), "none")
+  expect_identical(outputs_of("main.R"), "m.rds")
+
+  # The other way round: recording must not stay on in main.R
+  writeLines(c("tinytrail::tinytrail('child')", "saveRDS(1, 'c.rds')"), "child.R")
+  writeLines(c("tinytrail::tinytrail('main', auto = FALSE)", "source('child.R')", "saveRDS(1, 'm.rds')"), "main.R")
+  source("main.R")
+  expect_identical(outputs_of("child.R"), "c.rds")
+  expect_identical(outputs_of("main.R"), "none")
+})
+
+test_that("a folder whose path starts with the project's path is outside the project", {
+  tmp <- withr::local_tempdir()
+  dir.create(file.path(tmp, "survey"))
+  dir.create(file.path(tmp, "survey_out"))
+  local_session(file.path(tmp, "survey"))
+  file.create(".here")
+  root    <- .find_root()
+  outside <- paste0(root, "_out/model.rds")
+  tinytrail_write(outside)
+  tinytrail_write(file.path(root, "inside.rds"))
+  expect_setequal(outputs_of("test.R"), c(outside, "inside.rds"))
 })

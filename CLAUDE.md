@@ -43,6 +43,9 @@ those) and nothing the code already says plainly.
   (chunk figures, cache, plot previews) and session temp files are skipped
   (`.called_by_tooling()` in `R/auto_trail.R`). Explicit `tinytrail_write()`
   calls are always recorded.
+- `tinytrail()` stores the recording in force (script, ignore, auto, hooks) in
+  one option. When a `source()`d script ends, the caller's recording is put
+  back (`.resume_recording()`). Top-level recording stays on until R exits.
 - `ignore` is plain text by default; patterns only through stringr's `regex()`,
   recognised by its class so that stringr stays in Suggests. `c()` drops that
   class, so a mix needs `list()`.
