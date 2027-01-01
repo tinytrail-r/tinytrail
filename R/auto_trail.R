@@ -160,6 +160,14 @@
   igraph       = c(write_graph = "file")
 )
 
+# Functions that rename a file, by package: function = c(old path, new path).
+# Some functions save under a temporary name first and rename the file when it
+# is complete. The trail then lists the final name instead of the temporary one.
+.RENAME_HOOKS <- list(
+  base = list(file.rename = c("from", "to")),
+  fs   = list(file_move = c("path", "new_path"))
+)
+
 # Parses "pkg::fn" or "fn" from an extra_hooks entry into a spec list.
 .parse_hook_spec <- function(entry_name, arg) {
   if (grepl("::", entry_name, fixed = TRUE)) {
@@ -337,6 +345,59 @@
   )
 }
 
+# Traces a function that renames files. Returns TRUE on success.
+.hook_rename <- function(fn_name, pkg, args) {
+  where <- .trace_env(pkg, fn_name)
+  if (is.null(where)) return(FALSE)
+  # An exit tracer, because only then is it known whether the rename worked
+  tracer <- bquote(
+    tryCatch(
+      if (!is.null(getOption(".tinytrail_current_script")))
+        .(.follow_rename)(.(as.name(args[1L])), .(as.name(args[2L]))),
+      error = function(e) NULL
+    )
+  )
+  tryCatch(
+    { suppressMessages(trace(fn_name, exit = tracer, print = FALSE, where = where)); TRUE },
+    error = function(e) FALSE
+  )
+}
+
+# Replaces renamed files in the current script's outputs. Files that were never
+# recorded stay out of the trail.
+.follow_rename <- function(from, to) {
+  # fs::file_move() also takes a folder to move the files into
+  to <- ifelse(dir.exists(to) & !dir.exists(from) & file.exists(file.path(to, basename(from))),
+               file.path(to, basename(from)), to)
+  moved <- !file.exists(from) & file.exists(to)
+  if (!any(moved)) return(invisible(NULL))
+  from <- from[moved]
+  to   <- to[moved]
+
+  path     <- .registry_path()
+  script   <- getOption(".tinytrail_current_script")
+  registry <- .read_or_init_registry(path)
+  outputs  <- as.character(unlist(registry$scripts[[script]]$outputs))
+
+  # Outputs are listed relative to the project or to the working directory
+  full <- function(p, dir) {
+    absolute <- grepl("^(/|~|[A-Za-z]:|\\\\)", p)
+    p <- ifelse(absolute, p, file.path(dir, p))
+    file.path(normalizePath(dirname(p), winslash = "/", mustWork = FALSE), basename(p))
+  }
+  old <- full(from, getwd())
+  hit <- match(full(outputs, dirname(path)), old)
+  hit <- ifelse(is.na(hit), match(full(outputs, getwd()), old), hit)
+  if (all(is.na(hit))) return(invisible(NULL))
+
+  outputs[!is.na(hit)] <- .path_in_project(to[hit[!is.na(hit)]], .find_root())
+  outputs <- .sort_outputs(unique(outputs))
+  registry$scripts[[script]]$outputs   <- outputs
+  registry$scripts[[script]]$n_outputs <- length(outputs)
+  .write_registry(registry, path)
+  invisible(NULL)
+}
+
 # Activates hooks for all built-in write functions plus any user-supplied extras.
 # Packages that are not loaded yet are hooked when they load, so tinytrail()
 # never loads a package itself: loading every package in .WRITE_HOOKS would
@@ -359,23 +420,26 @@
   }
 
   .remove_load_hooks()
-  for (pkg in names(hooks)) {
+  pkgs <- union(names(hooks), names(.RENAME_HOOKS))
+  for (pkg in pkgs) {
     if (isNamespaceLoaded(pkg)) {
       .hook_package(pkg, hooks[[pkg]])
     } else {
       setHook(packageEvent(pkg, "onLoad"), .load_hook(pkg, hooks[[pkg]]))
     }
   }
-  options(.tinytrail_waiting_pkgs = names(hooks))
+  options(.tinytrail_waiting_pkgs = pkgs)
   invisible(NULL)
 }
 
 .hook_package <- function(pkg, fns) {
   for (fn in names(fns)) .hook_and_note(fn, pkg, fns[[fn]])
+  renames <- .RENAME_HOOKS[[pkg]]
+  for (fn in names(renames)) .hook_and_note(fn, pkg, renames[[fn]], .hook_rename)
 }
 
-.hook_and_note <- function(fn, pkg, arg) {
-  if (.hook_one(fn, pkg, arg)) {
+.hook_and_note <- function(fn, pkg, arg, hook = .hook_one) {
+  if (hook(fn, pkg, arg)) {
     options(.tinytrail_traced_fns = c(getOption(".tinytrail_traced_fns"),
                                       list(list(fn = fn, pkg = pkg))))
   }

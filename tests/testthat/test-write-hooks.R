@@ -572,6 +572,62 @@ test_that("the hook leaves the traced function's own variables alone", {
   expect_true(has_output("out.tar"))
 })
 
+# ---------------------------------------------------------------------------
+# Renamed files
+# ---------------------------------------------------------------------------
+
+outputs_now <- function() {
+  as.character(yaml::read_yaml("_tinytrail.yaml")$scripts[["test.R"]]$outputs)
+}
+
+test_that("a file saved by a package under a temporary name gets its final name", {
+  skip_if_not_installed("nanoparquet")
+  tmp <- withr::local_tempdir()
+  local_session(tmp)
+  dir.create("data")
+  # Stands in for a function in another package: its environment is a namespace
+  save_safely <- function(df, path) {
+    unfinished <- paste0(path, ".unfinished")
+    nanoparquet::write_parquet(df, unfinished)
+    file.rename(unfinished, path)
+  }
+  environment(save_safely) <- asNamespace("yaml")
+
+  save_safely(mtcars, "data/a.parquet")
+  save_safely(mtcars, file.path(getwd(), "data", "b.parquet"))
+  save_safely(mtcars, "data/a.parquet")   # a second run
+  expect_identical(outputs_now(), c("data/a.parquet", "data/b.parquet"))
+})
+
+test_that("renaming a file that was never recorded does not add it", {
+  tmp <- withr::local_tempdir()
+  local_session(tmp)
+  file.create("other.txt")
+  write.csv(mtcars, "out.csv")
+  file.rename("other.txt", "other2.txt")
+  expect_identical(outputs_now(), "out.csv")
+})
+
+test_that("a rename that fails leaves the trail as it is", {
+  tmp <- withr::local_tempdir()
+  local_session(tmp)
+  write.csv(mtcars, "out.csv")
+  suppressWarnings(file.rename("out.csv", "missing/out.csv"))
+  expect_identical(outputs_now(), "out.csv")
+})
+
+test_that("fs::file_move() is followed, also into a folder", {
+  skip_if_not_installed("fs")
+  tmp <- withr::local_tempdir()
+  local_session(tmp)
+  dir.create("sub")
+  write.csv(mtcars, "a.csv")
+  write.csv(mtcars, "b.csv")
+  move <- getExportedValue("fs", "file_move")
+  move(c("a.csv", "b.csv"), "sub")
+  expect_identical(outputs_now(), c("sub/a.csv", "sub/b.csv"))
+})
+
 test_that("a function that this version of a package lacks is skipped", {
   skip_if_not_installed("jsonlite")
   tmp <- withr::local_tempdir()

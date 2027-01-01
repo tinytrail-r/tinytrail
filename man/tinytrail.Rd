@@ -66,7 +66,7 @@ then save with common functions such as \code{write.csv()}, \code{saveRDS()} and
 Base R and graphics:
 \itemize{
 \item \strong{Base R:} \code{write.csv()}, \code{write.csv2()}, \code{write.table()}, \code{saveRDS()},
-\code{save()}, \code{write()}, \code{writeLines()}, \code{dput()}, \code{dump()}, \code{sink()}
+\code{save()}, \code{save.image()}, \code{write()}, \code{writeLines()}, \code{dput()}, \code{dump()}, \code{sink()}
 \item \strong{Graphics devices:} \code{png()}, \code{jpeg()}, \code{tiff()}, \code{bmp()}, \code{pdf()},
 \code{cairo_pdf()}, \code{cairo_ps()}, \code{svg()}, \code{postscript()}, \code{bitmap()}
 \item \strong{ragg:} \code{agg_png()}, \code{agg_jpeg()}, \code{agg_tiff()}, \code{agg_webp()}, \code{agg_ppm()}
@@ -186,10 +186,10 @@ Maps, grids and networks:
 This also works when another package calls one of these functions for you. That
 covers, for example, \code{sjPlot::tab_model()}, \code{fixest::etable()},
 \code{pheatmap::pheatmap()}, \code{VennDiagram::venn.diagram()}, \code{r2rtf::write_rtf()},
-\code{expss::write_labelled_xlsx()} and \code{datawizard::data_write()}. A
-file that is saved under a temporary name and then renamed is listed under the
-temporary name. Use \code{ignore} to leave out the temporary name, and
-\code{\link[=tinytrail_write]{tinytrail_write()}} to record the final one.
+\code{expss::write_labelled_xlsx()} and \code{datawizard::data_write()}. If a
+recorded file is renamed with \code{file.rename()} or \code{fs::file_move()}, for example
+because it was saved under a temporary name first, the trail lists the new
+name.
 
 If you save with another function, add it with \code{extra_hooks} or wrap the
 file path in \code{\link[=tinytrail_write]{tinytrail_write()}}. Also use \code{\link[=tinytrail_write]{tinytrail_write()}} when you save

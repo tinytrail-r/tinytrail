@@ -31,7 +31,7 @@
 #' @section Functions recorded automatically:
 #' Base R and graphics:
 #' * **Base R:** `write.csv()`, `write.csv2()`, `write.table()`, `saveRDS()`,
-#'   `save()`, `write()`, `writeLines()`, `dput()`, `dump()`, `sink()`
+#'   `save()`, `save.image()`, `write()`, `writeLines()`, `dput()`, `dump()`, `sink()`
 #' * **Graphics devices:** `png()`, `jpeg()`, `tiff()`, `bmp()`, `pdf()`,
 #'   `cairo_pdf()`, `cairo_ps()`, `svg()`, `postscript()`, `bitmap()`
 #' * **ragg:** `agg_png()`, `agg_jpeg()`, `agg_tiff()`, `agg_webp()`, `agg_ppm()`
@@ -142,10 +142,10 @@
 #' This also works when another package calls one of these functions for you. That
 #' covers, for example, `sjPlot::tab_model()`, `fixest::etable()`,
 #' `pheatmap::pheatmap()`, `VennDiagram::venn.diagram()`, `r2rtf::write_rtf()`,
-#' `expss::write_labelled_xlsx()` and `datawizard::data_write()`. A
-#' file that is saved under a temporary name and then renamed is listed under the
-#' temporary name. Use `ignore` to leave out the temporary name, and
-#' [tinytrail_write()] to record the final one.
+#' `expss::write_labelled_xlsx()` and `datawizard::data_write()`. If a
+#' recorded file is renamed with `file.rename()` or `fs::file_move()`, for example
+#' because it was saved under a temporary name first, the trail lists the new
+#' name.
 #'
 #' If you save with another function, add it with `extra_hooks` or wrap the
 #' file path in [tinytrail_write()]. Also use [tinytrail_write()] when you save
@@ -270,6 +270,17 @@ tinytrail <- function(description,
   invisible(name)
 }
 
+# The path as listed in the trail: relative when the file is in the project.
+.path_in_project <- function(file, root) {
+  ifelse(startsWith(file, root), substring(file, nchar(root) + 2L), file)
+}
+
+.sort_outputs <- function(files) {
+  files[order(dirname(files),
+              startsWith(basename(files), .SENSITIVITY_PREFIX),
+              basename(files))]
+}
+
 #' Record an output file path in the trail
 #'
 #' Most scripts don't need this function: [tinytrail()] already records files
@@ -322,7 +333,7 @@ tinytrail_write <- function(file) {
     if (!file.exists(registry_path)) return(invisible(file))
 
     root     <- .find_root()
-    rel_file <- if (startsWith(file, root)) substring(file, nchar(root) + 2L) else file
+    rel_file <- .path_in_project(file, root)
 
     registry     <- yaml::read_yaml(registry_path)
     existing_raw <- registry$scripts[[script_name]]$outputs %||% list()
@@ -332,10 +343,7 @@ tinytrail_write <- function(file) {
       as.character(unlist(existing_raw))
     }
 
-    all_out <- unique(c(existing, rel_file))
-    outputs <- all_out[order(dirname(all_out),
-                             startsWith(basename(all_out), .SENSITIVITY_PREFIX),
-                             basename(all_out))]
+    outputs <- .sort_outputs(unique(c(existing, rel_file)))
 
     registry$scripts[[script_name]]$outputs <- outputs
     registry$scripts[[script_name]]$n_outputs <- length(outputs)
