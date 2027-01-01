@@ -4,6 +4,7 @@
 * A trail file that can't be read now stops with a message naming the line, and the file is left untouched.
 * A trail written by a newer tinytrail gives a message suggesting an update.
 * Data dictionary entries for script or data frame names containing `: ` are now written as valid YAML (#16).
+* Line breaks in data dictionary values and column names are now kept. Before, a line break in a value was read back as a space, and one in a column name made the trail unreadable.
 
 # tinytrail 0.2.0
 

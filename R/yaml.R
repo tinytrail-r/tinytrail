@@ -22,10 +22,10 @@
   "y|Y|yes|Yes|YES|n|N|no|No|NO|true|True|TRUE|false|False|FALSE",
   "on|On|ON|off|Off|OFF",
   "[-+]?(0|[1-9][0-9,]*)",                        # int
-  "[-+]?0[0-7]+",                                 # octal
-  "[-+]?0x[0-9a-fA-F]+",                          # hex
+  "[-+]?0[0-7,]+",                                # octal
+  "[-+]?0x[0-9a-fA-F,]+",                         # hex
   "[-+]?[0-9]+(:[0-5]?[0-9])+(\\.[0-9]*)?",       # base 60
-  "[-+]?([0-9][0-9,]*)?\\.[0-9]*([eE][-+][0-9]+)?",   # float
+  "[-+]?([0-9][0-9,]*)?\\.[0-9,]*([eE][-+][0-9]+)?",   # float
   "[-+]?\\.(inf|Inf|INF)",
   "\\.(nan|NaN|NAN)",
   "\\.na(\\.real|\\.integer|\\.character)?",
@@ -33,6 +33,14 @@
   "[0-9]{4}-[0-9]{1,2}-[0-9]{1,2}[Tt][0-9]{1,2}:[0-9]{2}:[0-9]{2}(\\.[0-9]*)?(Z|[-+][0-9]{1,2}(:[0-9]{2})?)?",
   "<<"
 ), collapse = "|"), ")$")
+
+# The yaml package reads e.g. "null\u00e5" or "yes\u00f6" as NULL or TRUE, also in
+# a `|` block, so strings that start like this are always quoted.
+.YAML_MISREAD_RE <- paste0(
+  "^(~|<<|null|Null|NULL|yes|Yes|YES|no|No|NO|true|True|TRUE|false|False|FALSE|",
+  "on|On|ON|off|Off|OFF|[-+]?\\.(inf|Inf|INF)|\\.(nan|NaN|NAN)|",
+  "\\.na(\\.real|\\.integer|\\.character)?)[^\001-\177]"
+)
 
 # Strings starting or ending with a space, starting with an indicator, or
 # containing ": " or " #" can't be plain.
@@ -50,10 +58,12 @@
     cp <- utf8ToInt(x)
     any((cp >= 128L & cp < 160L) | cp %in% c(0x2028L, 0x2029L, 0xFEFFL, 0xFFFEL, 0xFFFFL))
   }, logical(1L))
-  quote <- !ok | !nzchar(s) | grepl(.YAML_QUOTE_RE, s, perl = TRUE) | grepl(.YAML_IMPLICIT_RE, s)
+  misread <- grepl(.YAML_MISREAD_RE, s)
+  quote <- misread | !ok | !nzchar(s) | grepl(.YAML_QUOTE_RE, s, perl = TRUE) | grepl(.YAML_IMPLICIT_RE, s)
   out <- ifelse(quote, "single", "plain")
   lit <- !special & grepl("\n", s, fixed = TRUE)
-  out[lit] <- if (key) "double" else ifelse(grepl(" \n| $", s[lit]), "double", "literal")
+  out[lit] <- if (key) "double" else
+    ifelse(misread[lit] | grepl(" \n| $", s[lit]), "double", "literal")
   out[special] <- "double"
   out
 }
@@ -295,6 +305,9 @@
     indents[k]
   }
   is_dash <- function(content) content == "-" || startsWith(content, "- ")
+  # "? key" on one line and ": value" on the next: yaml writes keys over 128
+  # characters this way.
+  is_long_key <- function(content) startsWith(content, "? ")
   strip_comment <- function(s) {
     if (!grepl("#", s, fixed = TRUE)) return(s)
     m <- regexpr("(^|[ \t])#", s)
@@ -327,7 +340,7 @@
     if (endsWith(key, " ") || endsWith(key, "\t")) key <- trimws(key)
     if (!nzchar(key)) fail("missing key before ':'", line)
     if (first %in% c("&", "*", "!") || (first == "?" && grepl("^[?]([ \t]|$)", key)))
-      fail("anchors, aliases, tags and complex keys are not supported", line)
+      fail("anchors, aliases, tags and empty '?' keys are not supported", line)
     list(key = key, rest = substring(content, m + attr(m, "match.length")))
   }
 
@@ -387,29 +400,30 @@
     .yaml_resolve(text)
   }
 
-  parse_quoted <- function(rest, ln) {
+  # Quoted scalar at the start of `rest`, which may go on over the next lines.
+  # Returns its value and the text after the closing quote.
+  read_quoted <- function(rest, ln) {
     q <- substr(rest, 1L, 1L)
     s <- substring(rest, 2L)
     segs <- character()
-    repeat {
-      end <- close_quote(s, q)
-      if (end != -1L) {
-        segs  <- c(segs, substr(s, 1L, end - 1L))
-        after <- trimws(substring(s, end + 1L))
-        if (nzchar(after) && !startsWith(after, "#"))
-          fail("unexpected text after a quoted value", pos - 1L)
-        break
-      }
+    while ((end <- close_quote(s, q)) == -1L) {
       segs <- c(segs, s)
       if (pos > n) fail("quoted value is never closed", ln)
       s <- lines[pos]
       pos <<- pos + 1L
     }
-    text <- .yaml_fold_quoted(segs, double = q == "\"")
-    if (q == "'") return(gsub("''", "'", text, fixed = TRUE))
-    out <- .yaml_unescape(text)
-    if (is.null(out)) fail("invalid escape in double-quoted value", ln)
-    out
+    text  <- .yaml_fold_quoted(c(segs, substr(s, 1L, end - 1L)), double = q == "\"")
+    value <- if (q == "'") gsub("''", "'", text, fixed = TRUE) else .yaml_unescape(text)
+    if (is.null(value)) fail("invalid escape in double-quoted value", ln)
+    list(value = value, after = substring(s, end + 1L))
+  }
+
+  parse_quoted <- function(rest, ln) {
+    res   <- read_quoted(rest, ln)
+    after <- trimws(res$after)
+    if (nzchar(after) && !startsWith(after, "#"))
+      fail("unexpected text after a quoted value", pos - 1L)
+    res$value
   }
 
   parse_block_scalar <- function(header, ln, owner) {
@@ -479,9 +493,11 @@
     peek <- function() {
       repeat {
         while (j <= nchar(s) && substr(s, j, j) %in% c(" ", "\t")) j <<- j + 1L
-        if (j <= nchar(s)) return(substr(s, j, j))
+        comment <- substr(s, j, j) == "#" && (j == 1L || substr(s, j - 1L, j - 1L) %in% c(" ", "\t"))
+        if (j <= nchar(s) && !comment) return(substr(s, j, j))
         if (pos > n) fail("'[' or '{' is never closed", ln)
-        s <<- paste(s, strip_comment(trimws(lines[pos])))
+        s <<- paste0(" ", trimws(lines[pos]))
+        j <<- 1L
         pos <<- pos + 1L
       }
     }
@@ -500,14 +516,10 @@
     scalar <- function(stop_colon) {
       ch <- peek()
       if (ch %in% c("'", "\"")) {
-        end <- close_quote(substring(s, j + 1L), ch)
-        if (end == -1L) fail("quoted value is never closed", ln)
-        raw <- substr(s, j + 1L, j + end - 1L)
-        j <<- j + end + 1L
-        if (ch == "'") return(gsub("''", "'", raw, fixed = TRUE))
-        out <- .yaml_unescape(raw)
-        if (is.null(out)) fail("invalid escape in double-quoted value", ln)
-        return(out)
+        res <- read_quoted(substring(s, j), ln)
+        s <<- res$after
+        j <<- 1L
+        return(res$value)
       }
       rest_s <- substring(s, j)
       pat <- if (stop_colon) "[],{}]|:([ \t]|$)| #" else "[],{}]| #"
@@ -568,15 +580,45 @@
       if (li > ind) fail("unexpected indentation")
       content <- substring(lines[pos], ind + 1L)
       if (is_dash(content)) break
-      kv <- split_key(content)
-      if (is.null(kv)) fail("expected 'key: value'")
-      if (kv$key %in% names(res)) fail(sprintf("duplicate key '%s'", kv$key))
       ln <- pos
-      pos <<- pos + 1L
-      val <- parse_value(kv$rest, ln, ind, in_seq = FALSE)
-      res <- c(res, structure(list(val), names = kv$key))
+      if (is_long_key(content)) {
+        pos <<- pos + 1L
+        key <- parse_value(sub("^[?][ \t]+", "", content), ln, ind, in_seq = TRUE)
+        if (is.list(key) || length(key) != 1L) fail("only text can be a '?' key", ln)
+        key <- as.character(key)
+        if (!skip_blank() || indent_of(pos) != ind || !grepl("^ *:([ \t]|$)", lines[pos]))
+          fail("expected ': value' after a '?' key", ln)
+        val <- parse_after_mark(ind)
+      } else {
+        kv <- split_key(content)
+        if (is.null(kv)) fail("expected 'key: value'")
+        key <- kv$key
+        pos <<- pos + 1L
+        val <- parse_value(kv$rest, ln, ind, in_seq = FALSE)
+      }
+      if (key %in% names(res)) fail(sprintf("duplicate key '%s'", key), ln)
+      res <- c(res, structure(list(val), names = key))
     }
     res
+  }
+
+  # The value after the "-" of a list item or the ":" that follows a "?" key,
+  # where that mark is at column `ind` of the current line.
+  parse_after_mark <- function(ind) {
+    ln      <- pos
+    content <- substring(lines[ln], ind + 1L)
+    rest    <- sub("^.[ \t]*", "", content)
+    col     <- ind + nchar(content) - nchar(rest)
+    if (nzchar(rest) && !startsWith(rest, "#") &&
+        (is_dash(rest) || is_long_key(rest) ||
+           (grepl(":", rest, fixed = TRUE) && !is.null(split_key(rest))))) {
+      # "- key: value" or "- - item": read it as a block starting at `col`.
+      lines[ln]   <<- paste0(strrep(" ", col), rest)
+      indents[ln] <<- col
+      return(parse_block(col))
+    }
+    pos <<- pos + 1L
+    parse_value(rest, ln, ind, in_seq = TRUE)
   }
 
   parse_seq <- function(ind) {
@@ -587,20 +629,7 @@
       if (li > ind) fail("unexpected indentation")
       content <- substring(lines[pos], ind + 1L)
       if (!is_dash(content)) break
-      ln   <- pos
-      rest <- substring(content, 2L)
-      rest <- substring(rest, attr(regexpr("^[ \t]*", rest), "match.length") + 1L)
-      col  <- ind + nchar(content) - nchar(rest)
-      if (nzchar(rest) && !startsWith(rest, "#") &&
-          (is_dash(rest) || (grepl(":", rest, fixed = TRUE) && !is.null(split_key(rest))))) {
-        # "- key: value" or "- - item": read it as a block starting at `col`.
-        lines[ln] <<- paste0(strrep(" ", col), rest)
-        indents[ln] <<- col
-        item <- parse_block(col)
-      } else {
-        pos <<- pos + 1L
-        item <- parse_value(rest, ln, ind, in_seq = TRUE)
-      }
+      item <- parse_after_mark(ind)
       items <- c(items, list(item))
     }
     .yaml_simplify(items)
@@ -609,7 +638,7 @@
   parse_block <- function(ind) {
     content <- substring(lines[pos], ind + 1L)
     if (is_dash(content)) return(parse_seq(ind))
-    if (!is.null(split_key(content))) return(parse_map(ind))
+    if (is_long_key(content) || !is.null(split_key(content))) return(parse_map(ind))
     ln <- pos
     pos <<- pos + 1L
     parse_value(content, ln, ind - 1L, in_seq = TRUE)

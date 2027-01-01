@@ -12,6 +12,7 @@ tricky <- c(
   "#c", "a,b", "[x]", "{x}", "@x", "%x", "!x", "*x", "&x", "|x", ">x", "`x",
   "---", "...", " lead", "trail ", "x\ty", "back\\slash",
   "\u00e5 \u00e4 \u00f6", "a\u00a0b",
+  "0,5", ".,", "01,", "~\u00e5", "null\u00e5", "yes\u00f6",
   "line1\nline2", "a\nb\n", "a\n\nb", "  lead\nb", "x \ny", "a\n\n"
 )
 
@@ -22,7 +23,8 @@ long <- c(
   paste0("'", strrep("quoted word ", 10)),
   paste0("tab\t", strrep("escaped word ", 10)),
   paste("Data:", strrep("  two  spaces", 8)),
-  strrep("x", 100)
+  strrep("x", 100),
+  "yes\u00f6\nb"  # not long, but yaml wraps it
 )
 
 trail_like <- function(strings) {
@@ -217,4 +219,48 @@ test_that("data dictionary keys with ': ' are quoted", {
   dd <- read_trail()$data_dictionary
   expect_named(dd, "step: 1.R")
   expect_named(dd[["step: 1.R"]], "raw: data")
+})
+
+test_that("text with line breaks in the data dictionary is kept and read back", {
+  tmp <- withr::local_tempdir()
+  withr::local_dir(tmp)
+  withr::local_options(.tinytrail_current_script = NULL, .tinytrail_registry_path = NULL)
+  tinytrail("test", name = "a.R", auto = FALSE)
+  df <- data.frame(comment = "line 1\nline 2", tab = "a\tb", ctrl = "a\001b", check = "it's")
+  names(df)[4L] <- "two\nlines"
+  tinytrail_dict(df, df_name = "df")
+  tinytrail_write("out.csv")
+
+  reg <- read_trail()
+  expect_identical(lapply(reg$data_dictionary$a.R$df$columns, unlist), as.list(df))
+  expect_identical(reg$scripts$a.R$outputs, "out.csv")
+})
+
+test_that("reader handles line breaks in an inline collection, as 0.2.0 wrote them", {
+  skip_if_not_installed("yaml")
+  text <- c(
+    "columns:",
+    "  'comment': ['line 1",
+    "line 2', 'it''s # text",
+    "",
+    "",
+    "  new, [paragraph]', null]  # a comment",
+    "  'b': [1,   # one",
+    "    2, 'x #y',",
+    "    \"c \\",
+    "    d\"]",
+    "  'c': [3]"
+  )
+  expect_identical(.yaml_parse(text), yaml::yaml.load(paste(text, collapse = "\n")))
+})
+
+test_that("reader handles keys over 128 characters, which yaml writes as '? key'", {
+  skip_if_not_installed("yaml")
+  keys <- c(strrep("x", 140), strrep("long name: ", 15), paste0(strrep("dir/", 40), "\u00e5.R"))
+  for (value in list("a", list(d = "x", outputs = c("a", "b")), c("a", "b"), list(list(a = 1L)))) {
+    ref <- yaml::as.yaml(list(scripts = setNames(list(value, value, value), keys)))
+    expect_match(ref, "\n  ? ", fixed = TRUE)
+    expect_identical(.yaml_parse(as_lines(ref)), yaml::yaml.load(ref))
+  }
+  expect_error(.yaml_parse(c("a:", "  ? b", "  c: 1")), "line 2")
 })

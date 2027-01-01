@@ -70,7 +70,10 @@
   if (is.null(v) || (length(v) == 1L && is.na(v))) return("null")
   if (is.logical(v)) return(if (isTRUE(v)) "true" else "false")
   if (is.numeric(v)) return(as.character(v))
-  paste0("'", gsub("'", "''", as.character(v)), "'")
+  v <- as.character(v)
+  # A line break inside '...' would be read back as a space
+  if (.yaml_style(v) %in% c("literal", "double")) return(.yaml_double(v))
+  paste0("'", gsub("'", "''", v), "'")
 }
 
 .truncate_sample_value <- function(v, max_chars) {
@@ -110,7 +113,11 @@
   main <- registry[names(registry) != "data_dictionary"]
   lines <- c(.trail_header(), .yaml_format(main))
   if (!is.null(dict) && length(dict) > 0L) lines <- c(lines, .format_dd_yaml(dict))
-  writeLines(enc2utf8(lines), path, useBytes = TRUE)
+  # Through a connection: a hook on writeLines() acts only on file paths, so it
+  # doesn't try to record the trail itself.
+  con <- file(path, "w")
+  on.exit(close(con))
+  writeLines(enc2utf8(lines), con, useBytes = TRUE)
   invisible(NULL)
 }
 
