@@ -130,7 +130,6 @@ tinytrail <- function(description,
   }
 
   registry_path <- file.path(root, .REGISTRY_FILENAME)
-  options(.tinytrail_registry_path = registry_path)
 
   registry <- .read_or_init_registry(registry_path)
   if (detected) registry <- .adopt_old_entry(registry, name, root)
@@ -155,24 +154,25 @@ tinytrail <- function(description,
   registry$scripts <- .sort_scripts(registry$scripts)
   .write_registry(registry, registry_path)
 
-  options(.tinytrail_current_script = name,
-          .tinytrail_ignore         = .ignore_patterns(ignore))
-
   .runtime_starts[[name]] <- Sys.time()
 
-  if (auto) {
-    .setup_write_hooks(extra = extra_hooks)
-    source_idx <- .source_frame_idx()
-    if (length(source_idx) > 0L) {
-      teardown_ <- .teardown_write_hooks
-      do.call(
-        on.exit,
-        list(bquote((.(teardown_))()), add = TRUE, after = TRUE),
-        envir = sys.frame(source_idx[length(source_idx)])
-      )
-    }
-    # Rscript / interactive: hooks stay active until R exits — no teardown needed
+  frame  <- .script_frame()
+  caller <- getOption(".tinytrail_recording")
+  # A script that calls tinytrail() twice is not its own caller
+  again  <- !is.null(frame) && identical(caller$frame, frame)
+  .start_recording(list(
+    script = name, registry_path = registry_path, ignore = .ignore_patterns(ignore),
+    auto = auto, extra_hooks = extra_hooks, frame = frame
+  ))
+  if (!is.null(frame) && !again) {
+    # When source() or the rendering ends, go back to what was recorded before it
+    do.call(
+      on.exit,
+      list(bquote(.(.resume_recording)(.(caller))), add = TRUE, after = TRUE),
+      envir = frame
+    )
   }
+  # Rscript / interactive: recording stays on until R exits
 
   invisible(name)
 }
@@ -229,7 +229,9 @@ tinytrail_write <- function(file) {
     if (!file.exists(registry_path)) return(invisible(file))
 
     root     <- .find_root()
-    rel_file <- if (startsWith(file, root)) substring(file, nchar(root) + 2L) else file
+    # With the slash: project/ is not the start of project_out/a.csv
+    prefix   <- sub("/*$", "/", root)
+    rel_file <- if (startsWith(file, prefix)) substring(file, nchar(prefix) + 1L) else file
 
     registry     <- .read_registry(registry_path)
     existing_raw <- registry$scripts[[script_name]]$outputs %||% list()

@@ -377,6 +377,27 @@
   )
 }
 
+# Makes `recording` the one in force: which script the saved files belong to, and
+# whether they are recorded automatically. Hooks from an earlier tinytrail() call
+# are always removed first, so `auto = FALSE` really turns them off.
+.start_recording <- function(recording) {
+  .teardown_write_hooks()
+  options(.tinytrail_recording      = recording,
+          .tinytrail_current_script = recording$script,
+          .tinytrail_registry_path  = recording$registry_path,
+          .tinytrail_ignore         = recording$ignore)
+  if (recording$auto) .setup_write_hooks(extra = recording$extra_hooks)
+}
+
+# Runs when a source()d script or rendered report that called tinytrail()
+# ends. `caller` is the recording that was in force before it, e.g. that of a
+# main.R; NULL if none.
+.resume_recording <- function(caller) {
+  if (!is.null(caller)) return(.start_recording(caller))
+  .teardown_write_hooks()
+  options(.tinytrail_recording = NULL)
+}
+
 # Activates hooks for all built-in write functions plus any user-supplied extras.
 # Packages that are not loaded yet are hooked when they load, so tinytrail()
 # never loads a package itself: loading every package in .WRITE_HOOKS would
