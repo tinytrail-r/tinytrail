@@ -126,7 +126,7 @@ withr::with_tempdir({
   write.csv(mtcars, "clean.csv")
   png("age_dist.png"); hist(mtcars$mpg, main = "MPG"); dev.off()
 })
-#> agg_record_195a1f6b89de 
+#> agg_record_199752a6ee0e 
 #>                       2 
 # }
 ```

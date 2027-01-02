@@ -48,6 +48,22 @@
 
 ### Bug fixes
 
+- When a script calls
+  [`tinytrail()`](https://tinytrail-r.github.io/tinytrail/reference/tinytrail.md)
+  and then runs another script with
+  [`source()`](https://rdrr.io/r/base/source.html) that also calls it,
+  files saved after that are now recorded under the first script.
+  Before, they were not recorded. The same goes for a report that is
+  rendered with
+  [`rmarkdown::render()`](https://pkgs.rstudio.com/rmarkdown/reference/render.html):
+  before, those files were recorded under the report.
+- `tinytrail(auto = FALSE)` now also turns off recording that is still
+  on from an earlier script. In a script run with
+  [`source()`](https://rdrr.io/r/base/source.html), it only affects that
+  script.
+- A file in a folder whose path starts with the project’s path, such as
+  `survey_out/` next to the project `survey/`, is now listed with its
+  full path. Before, the start of the folder name was cut off.
 - Files are now recorded when you call
   [`tinytrail::tinytrail()`](https://tinytrail-r.github.io/tinytrail/reference/tinytrail.md)
   without

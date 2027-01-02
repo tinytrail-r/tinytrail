@@ -64,6 +64,12 @@ plainly.
   [`tinytrail_write()`](https://tinytrail-r.github.io/tinytrail/reference/tinytrail_write.md)
   calls are always recorded.
 
+- [`tinytrail()`](https://tinytrail-r.github.io/tinytrail/reference/tinytrail.md)
+  stores the recording in force (script, ignore, auto, hooks) in one
+  option. When a [`source()`](https://rdrr.io/r/base/source.html)d
+  script or rendered report ends, the caller’s recording is put back
+  (`.resume_recording()`). Top-level recording stays on until R exits.
+
 - `ignore` is plain text by default; patterns only through stringr’s
   `regex()`, recognised by its class so that stringr stays in Suggests.
   [`c()`](https://rdrr.io/r/base/c.html) drops that class, so a mix
